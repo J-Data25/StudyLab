@@ -3,6 +3,7 @@ const {day,shift,monday,net,stats,valid,clock}=SL
 const $=id=>document.getElementById(id)
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
+ pdf:'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6M9 16h6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  clock:'M12 3a9 9 0 1 0 .1 0M12 7v5l4 2',
  chart:'M4 20V10m8 10V4m8 16v-7',
@@ -63,8 +64,8 @@ function sample(){
   return d
 }
 function toggleDemo(){demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
-function go(n){tab=n;page=0;render();scrollTo(0,0)}
-const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book']]
+function go(n){if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
+const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf']]
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
 const selectOptions=(v,all=false)=>(all?'<option value="">Todas las asignaturas</option>':'')+db.subjects.map(s=>`<option ${v===s?'selected':''}>${html(s)}</option>`).join('')
 const periods={week:'Esta semana',previous:'Semana pasada',seven:'Últimos 7 días',month:'Últimos 30 días',all:'Todo el historial'}
@@ -116,6 +117,7 @@ function home(){
  <h1>${demo?'Tus últimos 7 días':'Tu semana de estudio'}</h1>
  <p>${demo?'Explora el panel con datos de ejemplo.':!a.count?'Elige una asignatura y empieza a medir tu progreso.':diff>0?'Te quedan '+duration(diff)+' para alcanzar tu objetivo semanal.':'¡Objetivo semanal conseguido!'}</p>
  <div class="tools">${demo?btn('Salir del ejemplo','toggleDemo()','close','dark'):btn(timer?'Volver a la sesión':'Empezar sesión','go(1)','play','dark')+btn('Añadir sesión','entry()','plus')}</div></section>
+ ${!demo?studyBanner():''}
  ${cards(a)}
  <div class="pair">${graph(list,start)}${subjects(list)}</div>
  ${demo?'':`<section class="box stack"><div class="row"><h2>Objetivo semanal</h2>${btn('Cambiar','goal()','edit','text')}</div><div class="row"><span>${duration(a.focus)} de ${duration(db.goal)}</span><b>${pct(a.focus*100/db.goal)}</b></div>${progress(a.focus*100/db.goal)}</section>`}
@@ -158,7 +160,7 @@ function render(){
  $('nav').innerHTML=navItems.map(([n,k],i)=>btn(i===1&&timer?'En curso':n,'go('+i+')',k,tab===i?'selected':'')).join('')
  $('backup').innerHTML=icon('files')+' Mis datos'
  $('notice').innerHTML=storageIssue?'<div class="banner">Almacenamiento no disponible o datos incompatibles. No se guardarán cambios. Revisa los permisos del navegador.</div>':demo?'<div class="row banner">Ejemplo · Datos simulados'+btn('Volver a mis datos','toggleDemo()','','text')+'</div>':timer&&tab!==1?'<div class="row banner">Sesión abierta · '+html(timer.subject)+btn('Continuar','go(1)','','text')+'</div>':''
- $('app').innerHTML=[home,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>'][tab]()
+ $('app').innerHTML=[home,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook][tab]()
  db=real
  tick()
 }
@@ -196,9 +198,9 @@ function goal(){
  })
 }
 const asMinutes=n=>Number((n/60).toFixed(4))
-function entry(id='',fromTimer=false){
+function entry(id='',fromTimer=false,preset=null){
  const current=db.sessions.find(x=>x.id===id)
- const x=current||(fromTimer?timer:{subject:subject||db.subjects[0],date:day(),total:1500,pause:0,lost:0,interruptions:0})
+ const x=current||preset||(fromTimer?timer:{subject:subject||db.subjects[0],date:day(),total:1500,pause:0,lost:0,interruptions:0})
  const time=(label,k)=>field(label,k,asMinutes(x[k]),'type="number" step="any" min="0" max="1440" required')
  popup(current?'Editar sesión':fromTimer?'Finalizar sesión':'Añadir sesión',
  pick(x.subject)+field('Fecha','date',x.date,'type="date" max="'+day()+'" required')+topicInput(x.topic)+
@@ -217,7 +219,8 @@ function entry(id='',fromTimer=false){
   if(fromTimer&&!timerFresh())return
   if(save({...db,sessions:[s,...db.sessions.filter(y=>y.id!==s.id)]})){
     if(fromTimer)setTimer(null)
-    modal.close();subject='';range='all';go(3);toast('Sesión guardada · '+duration(net(s))+' efectivos')
+    if(preset&&quiz)quiz.saved=true
+    modal.close();subject='';range='all';go(3);if(!current)celebrate(s);else toast('Sesión actualizada')
   }
  },'Guardar sesión')
  const estimate=()=>{

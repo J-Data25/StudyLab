@@ -2,9 +2,15 @@
 
 ¿Cuánto tiempo de estudio se convierte en práctica efectiva? ¿En qué temas conviene repasar los errores? StudyLab registra sesiones, separa pausas y distracciones y compara los resultados de ejercicios por asignatura, tema y semana.
 
-**Aplicación web en español · JavaScript · Python · SQLite · Sin dependencias externas**
+**Aplicación web en español · JavaScript · Python · SQLite · PDF.js incluido**
 
 ![Panel de StudyLab con datos simulados](studylab-panel.jpg)
+
+## Novedades de StudyLab 2.0
+
+En **Apuntes** puedes combinar varios PDF, descargar un resumen con referencias de página y practicar con test, preguntas de desarrollo o examen oral. El test se corrige automáticamente. Las preguntas abiertas y orales se autoevalúan con la fuente original. Guarda los resultados en el historial o repite los fallos. Cada sesión guardada incluye una cita motivadora y un consejo de repaso.
+
+[Guía de apuntes, exámenes y privacidad](APUNTES.md)
 
 ## Probar la aplicación
 
