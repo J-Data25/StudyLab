@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.csv
+!ejemplo.csv
+*.json
+*.db
+*.sqlite*

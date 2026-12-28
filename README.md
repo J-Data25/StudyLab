@@ -1,12 +1,68 @@
-# StudyLab
-Personal study tracker and learning analytics project built with Python
-## About the project
-StudyLab is a personal project created to track my study sessions and analyze my learning progress. I am building this project step by step while learning Python, SQL, and data analysis from scratch.
+# StudyLab · Analítica del estudio
 
-## Goals
+¿Cuánto tiempo de estudio se convierte en práctica efectiva? ¿En qué temas conviene repasar los errores? StudyLab registra sesiones, separa pausas y distracciones y compara los resultados de ejercicios por asignatura, tema y semana.
 
-- Learn Python programming from scratch.
-- Practice SQL and database management.
-- Develop data analysis skills.
-- Build a useful tool to track my studies.
-- Create a portfolio project for my future career as a data analyst.
+**Aplicación web en español · JavaScript · Python · SQLite · Sin dependencias externas**
+
+![Panel de StudyLab con datos simulados](studylab-panel.jpg)
+
+## Probar la aplicación
+
+1. Descarga el repositorio desde **Code → Download ZIP** y extrae la carpeta.
+2. Abre una terminal en la carpeta que contiene `index.html`. Con Python 3 instalado, ejecuta `python -m http.server 8000 --bind 127.0.0.1` (en Windows también sirve `py -m http.server 8000 --bind 127.0.0.1`).
+3. Abre [StudyLab en local](http://127.0.0.1:8000). En **Mis datos → Ver ejemplo** puedes explorar sesiones simuladas sin modificar tu historial. Para detener el servidor, usa Ctrl+C.
+
+### De una sesión a una decisión
+
+- **Asignaturas.** Crea tus materias o renombra las iniciales. El cambio de nombre conserva las sesiones asociadas.
+- **Estudiar.** Escribe un tema y elige una meta de 25, 45, 60 o 90 minutos, o estudia sin límite. El cronómetro continúa al cambiar de pestaña y al superar la meta. Usa Pausar para un descanso previsto y Me he distraído para una interrupción.
+- **Finalizar.** Revisa los minutos y añade preguntas, aciertos y notas. Si no has hecho ejercicios, deja ambas cifras a cero. También puedes registrar una sesión anterior a mano.
+- **Resumen.** La meta inicial es de diez horas efectivas de lunes a domingo. Puedes cambiarla. El gráfico muestra la semana natural y las últimas sesiones incluyen fechas anteriores.
+- **Análisis.** Filtra por asignatura y periodo. Compara el tiempo efectivo y los aciertos. Con al menos cinco preguntas de un mismo tema, el panel destaca un tema con el menor porcentaje de acierto para orientar el repaso.
+- **Historial.** Corrige o elimina sesiones. Para exportar todas, elige Todo el historial y Todas las asignaturas.
+
+## Caso reproducible
+
+[El CSV de ejemplo](ejemplo.csv) contiene 12 sesiones simuladas del 22 al 28 de diciembre de 2026. La demostración integrada mueve las fechas con el calendario. En la terminal, ejecuta:
+
+```bash
+python analizar.py
+python -m unittest
+node pruebas.js
+```
+
+El primer comando lee el CSV, comprueba los datos, los carga en SQLite en memoria y ejecuta [la consulta por asignatura](informe.sql). El segundo contrasta la exportación con el panel. El tercero verifica el reloj, las fechas, la validación y las métricas con Node.js 18 o posterior. Para repetir el análisis con tu archivo, ejecuta `python analizar.py "ruta/al/archivo.csv"`.
+
+| Asignatura | Sesiones | Tiempo efectivo | Concentración | Aciertos |
+| --- | ---: | ---: | ---: | ---: |
+| Python | 4 | 4 h 34 min | 95,14 % | 26/40 |
+| Business Intelligence | 4 | 3 h 58 min | 92,97 % | 30/40 |
+| SQL | 3 | 2 h 38 min | 94,05 % | 26/30 |
+| Inglés | 1 | 37 min | 90,24 % | 9/10 |
+
+**Lectura del ejemplo.** Python acumula más tiempo efectivo y presenta la tasa de aciertos más baja (65 %). Para el siguiente repaso, se podrían clasificar los 14 errores y repetir ejercicios de dificultad comparable. El 90 % de inglés procede de una sola sesión. Las diferencias de dificultad y tamaño de muestra impiden atribuir las notas al tiempo dedicado.
+
+## Modelo de datos y cálculos
+
+Cada fila exportada representa una sesión. El CSV usa UTF-8 y punto y coma como separador. Las duraciones se guardan en segundos, incluso cuando la interfaz muestra minutos.
+
+| Campos | Significado |
+| --- | --- |
+| fecha, asignatura, tema | Día local de inicio y categorías de análisis |
+| total_s, pausas_s, distraccion_s | Tiempo transcurrido y dos categorías excluyentes |
+| efectivo_s | Total menos pausas y distracciones |
+| interrupciones | Número de distracciones registradas |
+| preguntas, aciertos | Ejercicios evaluados y respuestas correctas |
+| notas | Texto opcional de repaso |
+
+- **Concentración** = suma de tiempo efectivo / suma de tiempo sin pausas. Una hora con diez minutos de descanso y cinco de distracción aporta 45 minutos efectivos y un 90 % de concentración.
+- **Aciertos** = suma de aciertos / suma de preguntas. Con cero preguntas se muestra un guion. Los porcentajes se calculan sobre las sumas para ponderar las sesiones por su volumen.
+- Las sesiones que cruzan medianoche se asignan al día de inicio. El registro admite hasta 24 horas por sesión. La concentración depende de que se marquen las interrupciones y el rendimiento depende de la evaluación introducida.
+
+## Privacidad y mantenimiento
+
+El historial y el reloj se guardan en el almacenamiento local del navegador, por dispositivo y dirección web. No hay sincronización automática ni envío de sesiones a GitHub. Evita el modo incógnito. Antes de borrar datos o cambiar de dispositivo, finaliza la sesión y usa **Mis datos → Descargar copia**. Restaurar el JSON sustituye el historial tras confirmación. El CSV sirve para analizar, no para restaurar.
+
+La interfaz está en [index.html](index.html), [style.css](style.css) y [app.js](app.js). [metrics.js](metrics.js) contiene las reglas de cálculo. [analizar.py](analizar.py) reproduce los indicadores fuera del navegador.
+
+Proyecto personal de aprendizaje de Python, SQL y análisis de datos de [J-Data25](https://github.com/J-Data25). Implementación y documentación desarrolladas con asistencia de IA. Los datos del repositorio son simulados.
