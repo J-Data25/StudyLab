@@ -4,6 +4,7 @@ const valid=d=>SL.valid(d)&&Agenda.validate(d)
 const $=id=>document.getElementById(id)
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
+ more:'M5 11a1 1 0 1 0 .1 0M12 11a1 1 0 1 0 .1 0M19 11a1 1 0 1 0 .1 0',
  moon:'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',sun:'M12 7a5 5 0 1 0 .1 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',
  pdf:'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6M9 16h6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -69,7 +70,6 @@ function sample(){
 }
 function toggleDemo(){selectedDay="";tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
 function go(n){if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
-const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf'],['Progreso','bolt'],['Mi plan','calendar']]
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
 const selectOptions=(v,all=false)=>(all?'<option value="">Todas las asignaturas</option>':'')+db.subjects.map(s=>`<option ${v===s?'selected':''}>${html(s)}</option>`).join('')
 const periods={week:'Esta semana',previous:'Semana pasada',seven:'Últimos 7 días',month:'Últimos 30 días',all:'Todo el historial'}
@@ -116,8 +116,8 @@ function sessions(list,short=false){
 }
 function home(){
  const start=demo?shift(day(),-6):monday(day()),list=sorted().filter(s=>s.date>=start),a=stats(list)
- const g=Growth.profile(db.sessions)
- return `${dashboard(g)}${planBanner()}
+ return `<div class="row"><h1>Resumen</h1>${btn('Inicio','go(0)','home','text')}</div>
+ <div class="stack">${weeklyGoal(stats(db.sessions.filter(x=>x.date>=monday(day()))))}</div>${planBanner()}
  <div class="row stack"><h2>${demo?'Últimos siete días':'Esta semana'}</h2>${btn('Ver análisis','go(2)','chart','text')}</div>
  ${cards(a)}
  ${demo?"":studyBanner()}
@@ -161,10 +161,11 @@ function render(){
  updateThemeButton()
  const real=db
  if(demo)db={...sample(),closet:tryOn}
- $('nav').innerHTML=navItems.map(([n,k],i)=>btn(i===1&&timer?'En curso':n,'go('+i+')',k,tab===i?'selected':'')).join('')
- $('backup').innerHTML=icon('files')+' Mis datos'
- $('notice').innerHTML=storageIssue?'<div class="banner">Almacenamiento no disponible o datos incompatibles. No se guardarán cambios. Revisa los permisos del navegador.</div>':demo?'<div class="row banner">Ejemplo · Datos simulados'+btn('Volver a mis datos','toggleDemo()','','text')+'</div>':timer&&tab!==1?'<div class="row banner">Sesión abierta · '+html(timer.subject)+btn('Continuar','go(1)','','text')+'</div>':''
- $('app').innerHTML=[home,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook,achievements,planView][tab]()
+ document.body.classList.toggle('landing',tab===0)
+ $('nav').innerHTML=navigation()
+ $('backup').innerHTML=icon('files')
+ $('notice').innerHTML=storageIssue?'<div class="banner">Almacenamiento no disponible o datos incompatibles. No se guardarán cambios. Revisa los permisos del navegador.</div>':demo?'<div class="row banner">Ejemplo · Datos simulados'+btn('Volver a mis datos','toggleDemo()','','text')+'</div>':timer&&tab!==1&&tab!==0?'<div class="row banner">Sesión abierta · '+html(timer.subject)+btn('Continuar','go(1)','','text')+'</div>':''
+ $('app').innerHTML=[simpleHome,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook,achievements,planView,home][tab]()
  db=real
  tick()
 }

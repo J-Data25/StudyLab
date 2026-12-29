@@ -1,0 +1,73 @@
+#nav{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:nowrap;width:auto;order:0;overflow:visible}
+#nav button{flex-direction:row;gap:8px;font-size:14px;min-height:44px;padding:10px 14px;flex:none;white-space:nowrap}
+#nav .icon{display:block;width:19px;height:19px}
+header .bar{flex-wrap:nowrap;padding-block:0;min-height:72px}
+#backup,#theme{min-width:44px;padding:10px}
+.landing footer{display:none}
+.simpleHome{max-width:890px;margin:clamp(12px,5vh,58px) auto 32px}
+.welcome{display:flex;align-items:center;flex-direction:row-reverse;justify-content:space-between;position:relative;isolation:isolate;padding:50px 6%;border-radius:34px;background:linear-gradient(112deg,#f0ecff 14%,#e6e1ff 65%,#fbe6d6);overflow:hidden;min-height:365px}
+.welcome::after,.welcome::before{content:'';position:absolute;z-index:-1;bottom:-38%;height:65%;width:115%;right:-42%;border-radius:50%;background:#c9bef976;transform:rotate(-9deg)}
+.welcome:after{right:12%;bottom:-54%;transform:rotate(8deg);background:#dcd4fa}
+.night .welcome{background:linear-gradient(120deg,#242140,#3d3367)}
+.night .welcome:before,.night .welcome:after{background:#61519955}
+.friend{width:46%;flex-shrink:0}
+.visitLua{display:flex;flex-direction:column;gap:3px;padding:0;width:100%;margin:auto;border-radius:32px}
+.visitLua .owl{width:100%;max-width:345px}
+.visitLua span{font-size:13px;border-radius:20px;background:var(--surface);padding:6px 14px;color:var(--accent);box-shadow:0 4px 12px #39236b0d}
+.visitLua:hover{background:#ffffff17}
+.welcomeText{width:51%;overflow-wrap:anywhere}
+.welcomeText small{font-weight:600;color:#645887;font-size:15px}
+.night .welcomeText small{color:#d8d1ff}
+.welcomeText h1{font-size:clamp(32px,3.3vw,48px);letter-spacing:-.045em;line-height:1.12;margin:9px 0 29px;text-wrap:balance}
+.begin{background:#583dc5;box-shadow:0 6px 16px #553fac29;color:white;border-radius:17px;min-height:57px;font-size:17px;width:100%;max-width:295px;padding:13px}
+.begin:hover{background:#4630a3;color:white}
+.begin .icon{fill:white;width:17px}
+.welcomeText .text{width:100%;max-width:295px;min-height:44px;margin-top:5px;color:#514680}
+.night .welcomeText .text{color:#e0d9ff}
+.weekLink{display:block;margin:20px auto 0;width:100%;border:1px solid var(--line);background:var(--surface);padding:24px 30px;border-radius:23px}
+.weekLink:hover{border-color:var(--accent)}
+.weekTop{display:flex;align-items:center;gap:10px;margin-bottom:15px;font-size:16px}
+.weekTop strong{margin-right:auto;letter-spacing:-.02em}
+.weekTop span{color:var(--muted);font-size:14px}
+.weekLink .track{height:8px;margin:0}
+.menuLink{justify-content:flex-start;background:var(--soft);min-height:58px;text-align:left;padding:11px}
+.menuLink .icon{color:var(--accent)}
+@media(max-width:980px){
+ #nav button{padding-inline:7px;gap:5px;font-size:13px}
+ .brand{font-size:20px}
+}
+@media(max-width:800px){
+ #nav{position:fixed;inset:auto 0 0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:6px 2% calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 25px #201d5107}
+ #nav button{flex-direction:column;gap:4px;padding:6px 0;min-width:0;font-size:clamp(10px,2.95vw,13px);min-height:54px;width:100%}
+ #nav .icon{height:21px;width:21px}
+ body:not(.quiet) main.wrap{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ #toast:not(:empty){bottom:calc(80px + env(safe-area-inset-bottom))}
+ header .bar{min-height:60px}
+ .brand svg{width:31px}
+ #backup{border-color:transparent}
+ .simpleHome{margin:0 auto}
+ .welcome{padding:32px 5%}
+ .weekLink{margin-top:14px}
+}
+@media(max-width:600px){
+ .welcome{flex-direction:column;justify-content:center;gap:clamp(10px,2.2vh,20px);padding:clamp(12px,3vh,28px) 6% 9px;border-radius:26px;min-height:0;background:linear-gradient(160deg,#ffece0 -25%,#e7e2ff 47%,#efeaff)}
+ .welcome:before{bottom:-30%;right:-45%}
+ .friend{width:min(86%,36vh,278px)}
+ .visitLua span{font-size:12px;padding:4px 12px}
+ .welcomeText{width:100%;text-align:center}
+ .welcomeText small{font-size:13px}
+ .welcomeText h1{font-size:clamp(26px,7vw,34px);margin:4px 0 18px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .welcomeText button{margin-inline:auto}
+ .welcomeText .text{margin-top:0;font-size:13px}
+ .begin{min-height:52px;font-size:16px}
+ .weekLink{padding:18px;border-radius:18px}
+ .weekTop{font-size:14px;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+ .weekTop span{font-size:13px}
+ .menuLink{font-size:13px;gap:6px}
+}
+@media(max-height:700px) and (max-width:600px){
+ .friend{width:min(58%,28vh)}
+ .welcome{padding-block:10px 3px;gap:8px}
+ .weekLink{padding:13px}
+ .welcomeText h1{margin-bottom:12px}
+}

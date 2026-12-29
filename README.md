@@ -4,7 +4,16 @@
 
 **Aplicación web en español · JavaScript · Python · SQLite · PDF.js incluido**
 
-![Panel de StudyLab con datos simulados](panel-5.jpg)
+## StudyLab 5.1 · Inicio simplificado
+
+<img src="Inicio-5.1.jpg" alt="Inicio de StudyLab con una sesión de SQL de ejemplo" width="300">
+
+Un botón para empezar o retomar el estudio. Toca **Esta semana** para abrir el resumen, **Progreso** para ver a Lúa y **Más** para acceder al historial, los análisis y las copias.
+
+[Proyecto Android 5.1](StudyLab-Android-5.1.zip) · La beta se instala por separado. Termina la sesión y exporta una copia desde Mis datos en la 5.0 antes de restaurar en la 5.1 vacía. La restauración sustituye los datos del destino.
+
+Prueba la prioridad de las sugerencias con `node pruebas-inicio.js`.
+
 
 ## StudyLab 5.0 · Qué estudiar hoy
 
