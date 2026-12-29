@@ -1,0 +1,43 @@
+.sectionTabs,.filters,.try,.luaCoin,.goods{display:flex;align-items:center}
+.sectionTabs,.filters{gap:6px;flex-wrap:wrap;margin:15px 0}
+.sectionTabs{border-bottom:1px solid var(--line);padding-bottom:10px}
+.sectionTabs button{flex:1}
+.luaCoin{display:inline-flex!important;gap:4px;white-space:nowrap;color:#744107;background:#fff0bf;font-size:14px;font-weight:750;border-radius:20px;padding:3px 8px;line-height:1.35}
+.boutique{display:grid;grid-template-columns: minmax(310px,2fr) 3fr;gap:18px;align-items:start}
+.mirror{position:sticky;top:10px;background:linear-gradient(165deg,#f6f1ff,#fff 85%);z-index:2}
+.mirror .owl{width:100%;margin:12px auto}
+.try{gap:8px;justify-content:space-between}
+.try button{max-width:60%;padding-inline:12px}
+.filters button{font-size:14px;min-height:36px;padding:7px 12px;border:1px solid var(--line)}
+.rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:17px 0}
+.goods{flex-direction:column;justify-content:center;text-align:center;padding:12px 6px;gap:7px;border:1px solid var(--line);border-radius:16px;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.goods .track{width:80%;height:6px;margin:3px 0}
+.goods .owl{width:100%;max-width:190px}
+.goods.choiceOn{box-shadow:inset 0 0 0 2px var(--accent);background:var(--soft)}
+.goods.earned{background:#fbf9ff}
+.night .goods.earned{background:#322e4b}
+.goods .blink{animation:none}
+.journey button.primary{justify-content:center}
+.quest .pill{gap:4px;padding:4px 7px}
+@media(max-width:810px){
+ .boutique{display:block}
+ .mirror{position:static;margin-bottom:12px}
+ .mirror .owl{width:60%;max-height:160px;margin:3px auto}
+ .filters{gap:5px}
+ .filters button{font-size:13px;padding:7px 8px}
+ .sectionTabs{gap:2px}.sectionTabs button{font-size:13px;padding:7px 3px}
+ .try button{font-size:13px}
+ .quest .line .row{flex-wrap:nowrap}
+ .quest .line b{font-size:14px}
+ .quest .line .pill{flex-direction:column}
+ .rack{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .goods{font-size:13px}
+ .catalogue .goods .owl{max-height:104px}
+}
+@media(max-width:810px) and (min-height:650px){
+ .mirror:not(:has(details[open])){position:sticky;top:0;padding:10px 14px;box-shadow:0 6px 12px #29255014}
+ .mirror .owl{max-height:112px}
+ .mirror details{margin-top:5px}
+ .mirror summary{font-size:12px}
+}
+.journey .primary .luaCoin svg{display:block}

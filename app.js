@@ -64,7 +64,7 @@ function sample(){
   }
   return d
 }
-function toggleDemo(){demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
+function toggleDemo(){tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
 function go(n){if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
 const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf'],['Progreso','bolt']]
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
@@ -156,7 +156,7 @@ function analytics(){
 function render(){
  updateThemeButton()
  const real=db
- if(demo)db=sample()
+ if(demo)db={...sample(),closet:tryOn}
  $('nav').innerHTML=navItems.map(([n,k],i)=>btn(i===1&&timer?'En curso':n,'go('+i+')',k,tab===i?'selected':'')).join('')
  $('backup').innerHTML=icon('files')+' Mis datos'
  $('notice').innerHTML=storageIssue?'<div class="banner">Almacenamiento no disponible o datos incompatibles. No se guardarán cambios. Revisa los permisos del navegador.</div>':demo?'<div class="row banner">Ejemplo · Datos simulados'+btn('Volver a mis datos','toggleDemo()','','text')+'</div>':timer&&tab!==1?'<div class="row banner">Sesión abierta · '+html(timer.subject)+btn('Continuar','go(1)','','text')+'</div>':''

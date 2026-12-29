@@ -6,6 +6,23 @@
 
 ![Panel de StudyLab con datos simulados](panel-3.jpg)
 
+## StudyLab 3.1 · El vestidor de Lúa
+
+Cada 150 XP se gana un nivel sin límite. Lúa recibe 11 piezas gratuitas hasta el nivel 100 y su halo evoluciona cada 25 niveles a partir del 100. El vestidor añade 25 artículos de seis categorías. Se pueden probar antes de gastar las monedas virtuales de las misiones.
+
+| Misión | XP extra | Monedas |
+|---|---:|---:|
+| 25 minutos efectivos en un día | 15 | 10 |
+| 5 preguntas en un día | 10 | 5 |
+| 3 días de 5 minutos efectivos en la semana | 40 | 25 |
+| 120 minutos efectivos en la semana | 30 | 20 |
+
+Hay 102 insignias. Las 20 de concentración usan el mejor porcentaje de tiempo efectivo sobre tiempo sin pausas en una sesión de al menos cinco minutos sin contar pausas. Un récord del 83 % desbloquea todos los hitos hasta el 80 %. El historial determina los premios. Si borras sesiones, las piezas compradas se conservan y las monedas futuras cubren cualquier diferencia.
+
+[Proyecto Android 3.1](StudyLab-Android-3.1.zip) · La beta se instala por separado. Termina la sesión y descarga una copia desde Mis datos en 3.0. Restáurala en la 3.1 vacía y verifica el historial antes de retirar la anterior.
+
+Ejecuta `node pruebas-lua.js` para comprobar los hitos, el saldo, el equipamiento y la progresión por encima del nivel 1000.
+
 ## StudyLab 3.0 · Progreso y beta Android
 
 El panel transforma las sesiones en un calendario de 12 semanas, rachas, cuatro misiones y nueve medallas. Lúa, el búho de StudyLab, gana accesorios en los niveles 2, 5 y 10. El modo oscuro se activa con la luna de la cabecera.

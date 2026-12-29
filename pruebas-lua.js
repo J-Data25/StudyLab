@@ -1,0 +1,30 @@
+'use strict'
+const assert=require('node:assert/strict')
+const Lua=require('./lua.js'),{profile}=require('./progreso.js')
+const date='2026-12-29'
+const s={date,total:1500,pause:0,lost:0,subject:'SQL',questions:5,right:5}
+const g=profile([s],date)
+assert.deepEqual([g.xp,g.coins,g.peak,g.medals.length],[50,15,100,102])
+for(const percent of [0,4,5,9,10,53,95,99,100]){
+ const p=profile([{...s,total:450,pause:150,lost:300-percent*3}],date)
+ assert.equal(p.medals.filter(m=>m[5]==='Concentración'&&m[2]>=m[3]).length,Math.floor(percent/5))
+}
+assert.equal(profile([{...s,total:299}],date).peak,0)
+assert.equal(profile([s,{...s,lost:800}],date).peak,100)
+assert.equal(profile([s,s],date).coins,15)
+const week=[28,29,30].map(day=>({...s,total:2400,date:'2026-12-'+day}))
+assert.equal(profile(week,'2026-12-30').coins,90)
+assert.equal(profile(week,date).coins,30)
+assert.ok(profile(Array(6300).fill(s),date).level>1000)
+let d=Lua.equip({sessions:[s]},g,'flower')
+assert.equal(Lua.wallet(d,g).balance,5)
+assert.equal(Lua.equip(d,g,'bow'),null)
+assert.equal(Lua.equip(d,g,'galaxy'),null)
+d=Lua.equip(d,g,'flower')
+assert.equal(Lua.outfit(d,g.level).hat,undefined)
+d=JSON.parse(JSON.stringify(Lua.equip(d,g,'flower')))
+assert.equal(Lua.outfit(d,g.level).hat.id,'flower')
+assert.equal(Lua.wallet(d,g).balance,5)
+assert.equal(Lua.wallet(d,profile([],date)).gap,10)
+assert.equal(Lua.outfit(Lua.equip(d,{...g,level:100},'galaxy'),100).sky.id,'galaxy')
+console.log('Lúa OK',Lua.items.filter(i=>i.cost).length,'artículos de pago virtual',Lua.items.filter(i=>i.level).length,'por nivel')
