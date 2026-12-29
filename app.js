@@ -67,7 +67,7 @@ function sample(){
   d.deck=[{front:'¿Qué filas conserva un LEFT JOIN?',back:'Todas las de la tabla izquierda, aunque no haya coincidencia en la derecha.',source:'SQL',due:day(),step:0}]
   return d
 }
-function toggleDemo(){tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
+function toggleDemo(){selectedDay="";tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
 function go(n){if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
 const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf'],['Progreso','bolt'],['Mi plan','calendar']]
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
@@ -122,7 +122,6 @@ function home(){
  ${cards(a)}
  ${demo?"":studyBanner()}
  <div class="pair">${graph(list,start)}${subjects(list)}</div>
- ${demo?'':`<section class="box stack"><div class="row"><h2>Objetivo semanal</h2>${btn('Cambiar','goal()','edit','text')}</div><div class="row"><span>${duration(a.focus)} de ${duration(db.goal)}</span><b>${pct(a.focus*100/db.goal)}</b></div>${progress(a.focus*100/db.goal)}</section>`}
  ${!list.length&&db.sessions.length===0?'<div class="box stack row"><p>¿Quieres ver cómo funciona el panel?</p>'+btn('Ver ejemplo','toggleDemo()','chart','text')+'</div>':sessions(sorted(),true)}`
 }
 function trends(list){
@@ -157,6 +156,8 @@ function analytics(){
  <details><summary>Cómo se calculan los indicadores</summary><p>El tiempo efectivo descuenta pausas y distracciones. La concentración divide el tiempo efectivo entre el tiempo sin pausas. Los aciertos se calculan sobre todas las preguntas registradas, sin promediar porcentajes. Un guion indica que faltan datos. La dificultad de los ejercicios puede variar.</p></details></div>`
 }
 function render(){
+ if(tab!==1||!timer)quiet=false
+ document.body.classList.toggle('quiet',quiet)
  updateThemeButton()
  const real=db
  if(demo)db={...sample(),closet:tryOn}
@@ -223,7 +224,7 @@ function entry(id='',fromTimer=false,preset=null){
   if(fromTimer&&!timerFresh())return
   if(save({...db,sessions:[s,...db.sessions.filter(y=>y.id!==s.id)]})){
     if(fromTimer)setTimer(null)
-    if(preset&&quiz)quiz.saved=true
+    if(preset?.examResult&&quiz)quiz.saved=true
     modal.close();subject='';range='all';go(3);if(!current)celebrate(s);else toast('Sesión actualizada')
   }
  },'Guardar sesión')
@@ -256,7 +257,7 @@ function study(){
  <form onsubmit="startStudy(event)"><div class="formgrid">${pick(subject)}<label>Meta de concentración<select name="target"><option value="25">25 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option><option value="90">90 minutos</option><option value="0">Sin límite</option></select></label>${topicInput('')}</div>
  <div class="tools stack"><button class="primary">${icon('play')} Iniciar cronómetro</button>${btn('Nueva asignatura','editSubject()','plus','text')}</div></form></div>`
  const active=timer.mode==='focus'
- return `<div class="box timer"><div class="tools"><span class="pill">${html(timer.subject)}</span></div><h1 style="overflow-wrap:anywhere">${html(timer.topic)}</h1>
+ return `<div class="box timer"><div class="tools">${btn(quiet?'Salir del modo concentración':'Modo concentración','quietToggle()',quiet?'close':'moon','text')}<span class="pill">${html(timer.subject)}</span></div><h1 style="overflow-wrap:anywhere">${html(timer.topic)}</h1>
  <div class="dial" id="dial"><div><span>${({focus:'Estudiando',pause:'En pausa',lost:'Distracción'})[timer.mode]}</span><strong id="watch"></strong><small id="target"></small></div></div>
  <p class="muted" id="breaks"></p><div class="tools stack">
  ${active?btn('Pausar','switchMode(&quot;pause&quot;)','pause')+btn('Me he distraído','switchMode(&quot;lost&quot;)','bolt'):btn('Retomar estudio','switchMode(&quot;focus&quot;)','play','primary')}

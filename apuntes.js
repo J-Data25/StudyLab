@@ -179,7 +179,7 @@ function saveExam(){
  const wrong=mistakes()
  if(timer&&!switchMode('pause'))return
  const base=timer||{date:day(new Date(quiz.start)),subject:db.subjects.includes(quiz.subject)?quiz.subject:db.subjects[0],topic:names.join(' + ').slice(0,100),total:quiz.seconds,pause:0,lost:0,interruptions:0}
- entry('',!!timer,{...base,questions:quiz.answers.length,right:quiz.answers.length-wrong.length,
+ entry('',!!timer,{...base,examResult:true,questions:quiz.answers.length,right:quiz.answers.length-wrong.length,
   note:(modes[mode][0]+(mode==='test'?'':' · Autoevaluación')+' · '+names.join(', ')+(wrong.length?'\nRepasar '+[...new Set(wrong.map(q=>q.name+' p. '+q.page))].join(', '):'')).slice(0,600)})
 }
 function speakQuestion(){

@@ -4,7 +4,21 @@
 
 **Aplicación web en español · JavaScript · Python · SQLite · PDF.js incluido**
 
-![Panel de StudyLab con datos simulados](panel-3.jpg)
+![Panel de StudyLab con datos simulados](panel-5.jpg)
+
+## StudyLab 5.0 · Qué estudiar hoy
+
+La portada propone retomar la sesión abierta, avanzar en la meta más próxima, repasar las tarjetas pendientes o dedicar 15 minutos al tema con menor porcentaje de aciertos. El calendario de **Mi plan** combina sesiones guardadas, fechas límite y próximos repasos. Las tarjetas atrasadas aparecen hoy. El modo concentración simplifica los controles durante una sesión.
+
+### Cómo interpretar el informe
+
+La meta semanal va de lunes a domingo. El informe compara los últimos siete días, incluido hoy, con los siete anteriores. Los porcentajes se calculan sobre los totales y sus diferencias se expresan en puntos porcentuales. Si faltan datos se indica que no hay comparación. La recomendación usa los temas con cinco o más preguntas y menos del 80 % de aciertos. Es una regla de priorización, no una estimación del nivel académico.
+
+Con los datos de ejemplo, abre **Informe de 7 días** para contrastar tiempo, concentración y aciertos. Después elige una fecha en **Próximos 7 días** y comprueba sus tareas.
+
+[Proyecto Android 5.0](StudyLab-Android-5.0.zip) · Las betas distribuidas 3.1, 4.0 y 5.0 comparten paquete y certificado. La clave de prueba queda fuera del proyecto.
+
+Ejecuta `node pruebas-pulso.js` para comprobar los límites de los periodos, los cálculos por tema y los cambios de mes y de año.
 
 ## StudyLab 4.0 · Mi plan
 

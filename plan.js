@@ -3,12 +3,20 @@ function queue(){
  return (db.deck||[]).map((c,i)=>({...c,i})).sort((a,b)=>a.due.localeCompare(b.due))
 }
 function planBanner(){
- const p=Agenda.schedule(db,day()).find(x=>x.block),count=queue().filter(c=>c.due<=day()).length
- return `<section class="box today row stack">${mark('calendar',1)}<div class="flex"><b>${p?duration(p.block)+' · '+html(p.topic):count?'Repasa con Lúa':db.plans?.length?'Tu agenda':'¿Cuándo es tu próximo examen?'}</b><small>${count?count+(count===1?' tarjeta para hoy':' tarjetas para hoy'):p?html(p.subject)+' · Hasta el '+dateLabel(p.end):'Organiza el estudio por temas y fechas'}</small></div>${btn('Mi plan','go(7)','','outline')}</section>`
+ const events=Pulse.index(db,day())
+ const days=Array.from({length:7},(_,i)=>shift(day(),i))
+ const n=queue().filter(c=>c.due<=day()).length
+ return `<section class="box strip stack"><div class="row"><div><b>Próximos 7 días</b><small>${n?n+(n===1?' tarjeta para hoy':' tarjetas para hoy'):'Elige una fecha para organizarte'}</small></div>${btn('Mi plan','go(7)','calendar','text')}</div>
+ <div class="dates">${days.map((date,i)=>{
+ const e=events.get(date),ends=e?.ends.length||0,reviews=e?.reviews.length||0
+ const info=dateLabel(date,{day:'numeric',month:'long'})+' · '+ends+' '+(ends===1?'meta':'metas')+' · '+reviews+' '+(reviews===1?'tarjeta':'tarjetas')
+ return `<button title="${info}" aria-label="${info}" class="dateCell" aria-pressed="${i===0}" onclick="seeDate('${date}')"><small>${i?dateLabel(date,{weekday:'short'}):'Hoy'}</small>${Number(date.slice(-2))}<span>${ends?'<i></i>':''}${reviews?'<i class="teal"></i>':''}</span></button>`
+ }).join('')}</div>
+ <div class="keys"><span><i></i> Fecha límite</span><span><i class="teal"></i> Repaso</span></div></section>`
 }
-function newPlan(i){
+function newPlan(i,end){
  const p=db.plans?.[i]
- popup(p?'Editar meta':'Nueva meta',pick(p?.subject||subject)+field('Fecha límite','end',p?.end||shift(day(),7),'type="date" min="'+day()+'" required')+topicInput(p?.topic||'')+field('Minutos efectivos en total','minutes',p?.minutes||120,'type="number" min="1" max="60000" required','full')+
+ popup(p?'Editar meta':'Nueva meta',pick(p?.subject||subject)+field('Fecha límite','end',p?.end||end||shift(day(),7),'type="date" min="'+day()+'" required')+topicInput(p?.topic||'')+field('Minutos efectivos en total','minutes',p?.minutes||120,'type="number" min="1" max="60000" required','full')+
  '<small class="full">Desde el '+dateLabel(p?.start||day())+' hasta la fecha límite incluida. Cuentan las sesiones guardadas con esta asignatura y este tema. Cambiar cualquiera de los dos recalcula el avance.</small>'+(p?btn('Eliminar meta','removePlan('+i+')','','text danger'):''),f=>{
  const plans=[...(db.plans||[])],item={...f,minutes:Number(f.minutes),topic:f.topic.trim(),start:p?.start||day()}
  if(!item.topic)return warn('Indica el tema.')
@@ -24,7 +32,7 @@ function beginBlock(i){
  if(demo||timer)return go(1)
  const p=Agenda.schedule(db,day()).find(x=>x.index===i)
  if(!p?.block)return render()
- if(setTimer({id:crypto.randomUUID(),date:day(),subject:p.subject,topic:p.topic,target:Math.min(1500,p.block),stamp:Date.now(),mode:'focus',total:0,pause:0,lost:0,interruptions:0}))go(1)
+ startBlock(p,Math.min(1500,p.block))
 }
 function planView(){
  const plans=Agenda.schedule(db,day()),cards=queue(),due=cards.filter(c=>c.due<=day())
@@ -44,7 +52,7 @@ function planView(){
  <p>${cards.length?due.length?'Intenta responder antes de mirar la solución.':'Próximo repaso el '+dateLabel(cards[0].due)+'.':'Crea tarjetas o guarda los fallos al terminar un examen en Apuntes.'}</p>
  ${!demo?'<div class="tools">'+(due.length?btn('Repasar ahora','reviewCard()','book','primary'):'')+btn('Crear tarjeta','writeCard()','plus')+'</div>':''}
  <small class="stack">Si aciertas, vuelves a practicar en 1, 3, 7, 14, 30 y después cada 60 días. Si fallas, vuelves a empezar mañana.</small>
- ${cards.length?'<details class="stack"><summary>Mis tarjetas · '+cards.length+'</summary>'+cards.map(c=>`<div class="line"><small>${html(c.source)} · ${dateLabel(c.due)}</small><b>${html(c.front)}</b><p>${html(c.back)}</p>${demo?'':btn('Eliminar','dropCard('+c.i+')','','text danger')}</div>`).join('')+'</details>':''}</section></div>`
+ ${cards.length?'<details class="stack"><summary>Mis tarjetas · '+cards.length+'</summary>'+cards.map(c=>`<div class="line"><small>${html(c.source)} · ${dateLabel(c.due)}</small><b>${html(c.front)}</b><p>${html(c.back)}</p>${demo?'':btn('Eliminar','dropCard('+c.i+')','','text danger')}</div>`).join('')+'</details>':''}</section></div>${calendarView()}`
 }
 function writeCard(){
  popup('Crear tarjeta',field('Tema','source','','maxlength="100" required','full')+field('Pregunta','front','','maxlength="500" required','full')+'<label class="full">Respuesta<textarea name="back" maxlength="2000" required></textarea></label>',f=>{

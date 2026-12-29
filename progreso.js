@@ -91,13 +91,7 @@ function owl(level,look=Lua.outfit(db,level)){
  </g></svg>`
 }
 function dashboard(g){
- const remain=Math.max(0,300-g.today.seconds)
- return `<section class="adventure">
- <div class="intro"><div class="eyebrow">${icon('calendar')}${dateLabel(day(),{weekday:'long',day:'numeric',month:'long'})}</div>
- <h1>${demo?'Tu progreso de ejemplo':!g.days.size?'Tu primera misión':remain?'¡Vamos a por hoy!':'¡Día conseguido!'}</h1>
- <p>${remain?'Estudia '+duration(Math.ceil(remain/60)*60)+' más para '+(g.streak?'mantener tu racha.':'iniciar tu racha.'):'Hoy llevas '+duration(g.today.seconds)+' de estudio efectivo.'}</p>
- <div class="tools">${demo?btn('Salir del ejemplo','toggleDemo()','close','dark'):btn(timer?'Volver a la sesión':'Empezar sesión','go(1)','play','dark')+btn('Añadir sesión','entry()','plus')}</div></div>
- ${owl(g.level)}</section>
+ return `<div class="topGrid">${smartStart(g)}${weeklyGoal(stats(db.sessions.filter(s=>s.date>=monday(day()))))}</div>
  <div class="journey box"><button class="progressBtn" onclick="go(6)"><span class="rank">${g.level}</span><div class="flex"><div class="row"><b>Nivel ${g.level}</b><small>${g.xp} XP</small></div>${progress(g.xp%150/1.5)}<small>Faltan ${150-g.xp%150} XP para subir</small></div></button>
  <button onclick="go(6)">${mark('bolt',2)}<div>${g.streak} ${g.streak===1?'día':'días'}<small>Racha actual</small></div></button>
  <button onclick="openLua(2)">${mark('target',1)}<div>${g.unlocked} / ${g.medals.length}<small>Medallas</small></div></button>
