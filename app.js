@@ -27,6 +27,7 @@ const color=i=>'--tone:'+colors[i%6]+';--pale:'+colors[i%6]+'18'
 const mark=(k,i)=>`<span class="mark" style="${color(i)}">${icon(k)}</span>`
 const btn=(title,fn,k='',cls='outline')=>`<button type="button" class="${cls}" onclick="${fn}">${k?icon(k):''}${title}</button>`
 const pct=x=>x==null?'—':Math.round(x)+' %'
+function exactTime(n){return duration(n)+(n>=60&&n%60?" "+n%60+" s":"")}
 function duration(n){
   if(n<60)return n?n+' s':'0 min'
   const m=Math.floor(n/60),h=Math.floor(m/60)
@@ -65,13 +66,15 @@ let demo=false,tab=0,subject='',range='week',page=0,messageTimeout
 const modal=$('modal')
 function toast(s){$('toast').textContent=s;clearTimeout(messageTimeout);messageTimeout=setTimeout(()=>$('toast').textContent='',4200)}
 function warn(s){if(modal.open&&$('err'))$('err').textContent=s;else toast(s);return false}
-function save(next){
+function save(next,recover=false){
   if(demo)return warn('Sal del ejemplo para guardar.')
-  if(storageIssue||!valid(next))return warn('No se pudo guardar. Revisa los datos y el almacenamiento.')
+  if((storageIssue&&!recover)||!valid(next))return warn('No se pudo guardar. Revisa los datos y el almacenamiento.')
   try{
     if(raw!==localStorage.getItem(KEY))return warn('Hay cambios en otra pestaña. Recarga antes de guardar.')
     const value=JSON.stringify(next)
+    if(recover&&storageIssue&&raw!==null)localStorage.setItem(KEY+'.recovery.'+Date.now(),raw)
     localStorage.setItem(KEY,value)
+    if(recover)storageIssue=false
     raw=value;db=next;return true
   }catch{return warn('No se pudo guardar. Comprueba el espacio disponible.')}
 }
@@ -86,7 +89,7 @@ function sample(){
   d.deck=[{front:'¿Qué filas conserva un LEFT JOIN?',back:'Todas las de la tabla izquierda, aunque no haya coincidencia en la derecha.',source:'SQL',due:day(),step:0}]
   return d
 }
-function toggleDemo(){selectedDay="";tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
+function toggleDemo(){demoRoom={};selectedDay="";tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
 function go(n){syncExamTime(n);if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
 const selectOptions=(v,all=false)=>(all?'<option value="">Todas las asignaturas</option>':'')+db.subjects.map(s=>`<option ${v===s?'selected':''}>${html(s)}</option>`).join('')
@@ -112,9 +115,9 @@ function graph(list,start){
  const values=keys.map(d=>stats(list.filter(s=>s.date===d)).focus)
  const top=Math.max(2,Math.ceil(Math.max(...values)/7200)*2)
  return `<div class="box"><div class="row"><h2>Actividad diaria</h2><span class="muted">${dateLabel(start)} – ${dateLabel(keys[6])}</span></div>
- <small>Tiempo efectivo por día</small>
+ <small>Toca un día para ver sus sesiones</small>
  <div class="chart"><div class="axis">${[4,3,2,1,0].map(i=>'<span>'+String(top*i/4).replace('.',',')+' h</span>').join('')}</div>
- <div class="bars">${keys.map((d,i)=>`<div class="barcol ${d===day()?'today':''}" title="${dateLabel(d)} · ${duration(values[i])}"><b>${values[i]?duration(values[i]).replaceAll(' ','').replace('min','m'):''}</b><i style="height:${values[i]*100/(top*3600)}%"></i><span>${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][(new Date(d+'T12:00').getDay()+6)%7]}</span></div>`).join('')}</div></div></div>`
+ <div class="bars">${keys.map((d,i)=>`<button type="button" onclick="activityDay('${d}')" class="barcol ${d===day()?'today':''}" title="${dateLabel(d)} · ${duration(values[i])}"><b>${values[i]?duration(values[i]).replaceAll(' ','').replace('min','m'):''}</b><i style="height:${values[i]*100/(top*3600)}%"></i><span>${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][(new Date(d+'T12:00').getDay()+6)%7]}</span></button>`).join('')}</div></div></div>`
 }
 function groups(list){
  return db.subjects.map((s,i)=>({s,i,...stats(list.filter(a=>a.subject===s))})).sort((a,b)=>b.focus-a.focus)
@@ -178,7 +181,7 @@ function render(){
  document.body.classList.toggle('quiet',quiet)
  updateThemeButton()
  const real=db
- if(demo)db={...sample(),closet:tryOn}
+ if(demo)db={...sample(),closet:tryOn,room:demoRoom}
  document.body.classList.toggle('landing',tab===0)
  $('nav').innerHTML=navigation()
  $('backup').innerHTML=icon('files')
@@ -202,15 +205,19 @@ function editSubject(i){
  f=>{
    const name=f.name.trim()
    if(!name||db.subjects.some((x,j)=>j!==i&&x.toLowerCase()===name.toLowerCase()))return warn('Usa un nombre único.')
+   if(!timerFresh())return
    if(timer&&timer.subject===old)return warn('Finaliza primero la sesión en curso.')
    const subjects=[...db.subjects];subjects[i??subjects.length]=name
    if(save({...db,subjects,plans:(db.plans||[]).map(x=>x.subject===old?{...x,subject:name}:x),sessions:db.sessions.map(x=>x.subject===old?{...x,subject:name}:x)})){
     if(subject===old)subject=name
+    if(examSubject===old)examSubject=name
+    if(quiz&&quiz.subject===old)quiz.subject=name
     modal.close();render()
    }
  })
 }
 function removeSubject(i){
+ if(!timerFresh())return
  const s=db.subjects[i]
  if(db.plans?.some(x=>x.subject===s))return warn("Quita primero las metas de esta asignatura en Mi plan.")
  if(db.subjects.length<2||db.sessions.some(x=>x.subject===s)||timer?.subject===s)return warn('Conserva al menos una asignatura. Solo se pueden eliminar las que no tienen sesiones.')
@@ -253,7 +260,7 @@ function entry(id='',fromTimer=false,preset=null){
  const estimate=()=>{
    const f=Object.fromEntries(new FormData($('form')))
    const n=Math.round(f.total*60)-Math.round(f.pause*60)-Math.round(f.lost*60)
-   $('estimate').textContent=n>0?'Tiempo efectivo · '+duration(n):'Revisa los tiempos'
+   $('estimate').textContent=n>0?'Tiempo efectivo · '+exactTime(n):'Revisa los tiempos'
  }
  $('form').oninput=estimate;estimate()
 }
@@ -303,7 +310,7 @@ function tick(){
  $('watch').textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(s=>String(s).padStart(2,'0')).join(':')
  $('target').textContent=goal?(n>=goal?'¡Meta alcanzada!':'Meta · '+duration(goal)):'Tiempo efectivo'
  $('dial').style.setProperty('--progress',goal?Math.min(100,n*100/goal)+'%':'100%')
- $('breaks').textContent='Total '+duration(t.total)+' · Pausas '+duration(t.pause)+' · Distracciones '+timer.interruptions+' ('+duration(t.lost)+')'
+ $('breaks').textContent='Total '+exactTime(t.total)+' · Pausas '+exactTime(t.pause)+' · Distracciones '+timer.interruptions+' ('+exactTime(t.lost)+')'
 }
 setInterval(tick,500)
 function download(name,body,type){
@@ -319,6 +326,7 @@ function csv(){
  download('StudyLab-'+(demo?'ejemplo-':'')+day()+'.csv','\ufeff'+rows.map(row=>row.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8')
 }
 function files(){
+ if(demo)return popup('Mis datos','<p class="full">Estás viendo datos de ejemplo. Sal para gestionar tus copias.</p>'+btn('Salir del ejemplo','modal.close();toggleDemo()'))
  popup('Mis datos',`<p class="full">El historial, las metas y las tarjetas con fragmentos de apuntes se guardan en este dispositivo. Para cambiar de dispositivo o antes de borrar los datos del navegador, descarga una copia JSON. La sesión en curso queda fuera de la copia.</p>
  ${btn('Descargar copia','backupJSON()','files','primary')}${btn('Restaurar copia',"$('importer').click()")}
  <input hidden type="file" id="importer" accept=".json" onchange="restore(this.files[0])">
@@ -326,6 +334,7 @@ function files(){
  ${btn(demo?'Salir del ejemplo':'Ver ejemplo','modal.close();toggleDemo()','chart','text')}`)
 }
 function backupJSON(){
+ if(demo)return warn('Sal del ejemplo para descargar tus datos.')
  if(storageIssue)return warn('No se pueden leer los datos.')
  download('StudyLab-'+day()+'.json',JSON.stringify(db,null,2),'application/json')
 }
@@ -335,10 +344,10 @@ async function restore(file){
  if(timer||demo||!timerFresh())return warn('Cierra la sesión o sal del ejemplo antes de restaurar.')
  try{
   const next=JSON.parse(await file.text())
-  if(!valid(next))throw Error()
+  if(!valid(next)||!Nest.validBackup(next,day()))throw Error()
   if(timer||!timerFresh())return warn('Hay una sesión abierta. Finalízala antes de restaurar.')
-  if(confirm('La copia contiene '+next.sessions.length+' sesiones. ¿Reemplazar los datos actuales?')&&save(next)){
-    stopVoice();quiz=null;subject='';range='week';modal.close();go(0);toast('Copia restaurada')
+  if(confirm((storageIssue?'Se conservará el registro dañado en el dispositivo. ':'')+'La copia contiene '+next.sessions.length+' sesiones. ¿Reemplazar los datos actuales?')&&save(next,true)){
+    stopVoice();quiz=null;examSubject='';subject='';range='week';modal.close();go(0);toast('Copia restaurada')
   }
  }catch{warn('La copia no tiene un formato válido de StudyLab.')}
 }
@@ -346,3 +355,4 @@ window.addEventListener('storage',e=>{if([KEY,TKEY,null].includes(e.key))toast('
 render()
 
 if(timerWarning)toast('No se pudo reanudar el reloj. El historial sigue guardado.')
+setInterval(checkStudyTime,30000)

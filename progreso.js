@@ -115,15 +115,15 @@ function activity(g){
 }
 function achievements(){
  const g=Growth.profile(db.sessions)
- const tabs=['Misiones','Tienda','Insignias','Niveles']
+ const tabs=['Misiones','Tienda','Insignias','Niveles','Mi refugio']
  return `<div class="row"><h1>Mi progreso</h1><span class="pill">Nivel ${g.level} · ${g.xp} XP</span></div>
  <div class="sectionTabs">${tabs.map((n,i)=>`<button aria-pressed="${luaPage===i}" class="${luaPage===i?'selected':''}" onclick="openLua(${i})">${n}</button>`).join('')}</div>
- ${luaPage===0?overview(g):luaPage===1?shop(g):luaPage===2?badges(g):levels(g)}`
+ ${luaPage===0?overview(g):luaPage===1?shop(g):luaPage===2?badges(g):luaPage===3?levels(g):roomView(g)}`
 }
 function overview(g){
  const funds=Lua.wallet(db,g)
  return `<section class="box pet"><div class="flex"><h2>Lúa · Nivel ${g.level}</h2><p>${levelNote(g)}</p>${progress(g.xp%150/1.5)}<small>${g.xp%150} / 150 XP · ${g.bonus} XP de misiones en total</small>
- <div class="tools stack">${btn(coin(funds.balance)+' Ir a la tienda','openLua(1)','','primary')}${btn('Ver '+g.unlocked+' insignias','openLua(2)','','text')}</div></div>${owl(g.level)}</section>
+ <div class="tools stack">${btn('Mi refugio','openLua(4)','home')}${btn(coin(funds.balance)+' Ir a la tienda','openLua(1)','','primary')}${btn('Ver '+g.unlocked+' insignias','openLua(2)','','text')}</div></div>${owl(g.level)}</section>
  <div class="pair quest"><section class="box"><h2>Misiones de hoy</h2>${missionList(g)}<small class="stack">Cada día con 5 minutos efectivos suma a tu racha.</small></section>
  <section class="box"><h2>Misiones semanales</h2>${missionList(g,true)}<small class="stack">De lunes a domingo · Tiempo efectivo acumulado</small></section></div>
  ${activity(g)}

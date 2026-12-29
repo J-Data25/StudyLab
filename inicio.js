@@ -17,7 +17,7 @@ function simpleHome(){
  const shortDate=date[0].toUpperCase()+date.slice(1)
  return `<div class="simpleHome">
  <section class="welcome">
- <div class="friend"><button class="visitLua" aria-label="Ver el progreso de Lúa, nivel ${g.level}" onclick="openLua(0)">${owl(g.level)}<span>Lúa · Nv. ${g.level}</span></button></div>
+ <div class="friend"><button class="visitLua" aria-label="Ver el refugio de Lúa, nivel ${g.level}${nestState(g).ready?' · Abrir cofre':''}" onclick="openLua(4)">${habitat(g)}<span>${nestState(g).ready?"✦ Abrir cofre":"Lúa · Nv. "+g.level}</span></button></div>
  <div class="welcomeText"><small>${html(tag||shortDate)}</small><h1>${html(title)}</h1>
  ${btn(label,action,symbol,'begin')}
  ${demo?'':timer?btn('Añadir sesión','entry()','plus','text'):tag?btn('Elegir otro tema','go(1)','','text'):btn('Añadir sesión','entry()','plus','text')}</div>
@@ -33,7 +33,8 @@ function navigation(){
  }).join('')
 }
 function moreMenu(){
- const links=[[timer?'Continuar sesión':'Estudiar','clock','go(1)'],['Añadir sesión','plus','entry()'],['Análisis','chart','go(2)'],['Historial','history','go(3)'],['Asignaturas','book','go(4)'],['Informe de 7 días','calendar','openReport()'],['Tienda de Lúa','bolt','openLua(1)'],['Mis datos','files','files()']]
+ const links=[[timer?'Continuar sesión':'Estudiar','clock','go(1)'],['Añadir sesión','plus','entry()'],['Análisis','chart','go(2)'],['Historial','history','go(3)'],['Asignaturas','book','go(4)'],['Informe de 7 días','calendar','openReport()'],['Tienda de Lúa','bolt','openLua(1)'],['Mis datos','files','files()'],["Visita guiada","book","tour()"]]
+ if(!demo)links.push(["Recordatorio","clock","reminderDialog()"])
  popup('Más',links.filter((_,i)=>!demo||i>1).map(([label,k,fn])=>btn(label,'modal.close();'+fn,k,'menuLink')).join(''))
 }
 if(typeof module!=='undefined')module.exports={suggestion}

@@ -14,7 +14,7 @@ function celebrate(s){
  popup('¡Sesión completada!',`<section class="full reward"><div class="starburst" aria-hidden="true">✦ <span>★</span> ✦</div><b>${duration(net(s))} de estudio efectivo · ${html(s.subject)}</b>
  <blockquote>«${words}»</blockquote><strong>${author}</strong><a href="${url}" rel="noreferrer" target="_blank">${book} ↗</a></section>
  ${gained(s)}<div class="full"><div class="row"><b>Objetivo semanal</b><span>${duration(w.focus)} / ${duration(db.goal)}</span></div>${progress(w.focus*100/db.goal,1)}</div>
- <p class="full">${next}</p>${btn('Ver análisis','modal.close();go(2)','chart')}${btn('Hecho','modal.close()','check','primary')}`)
+ <p class="full">${next}</p>${nestState(Growth.profile(db.sessions)).ready?btn("Abrir cofre","modal.close();openLua(4)","bolt"):btn('Ver análisis','modal.close();go(2)','chart')}${btn('Hecho','modal.close()','check','primary')}`)
 }
 let documents=[],busy=false,reading='',errors=[],quiz=null,mode='test',quantity=10,detail=5,examSubject='',reader
 let recording=null,stream=null,audioURL='',voiceSession=0
@@ -41,7 +41,7 @@ function notebook(){
  ${documents.map((d,i)=>`<div class="row line"><label class="tools flex"><input type="checkbox" ${d.selected?'checked':''} onchange="documents[${i}].selected=this.checked;redraw()"><span class="flex">${html(d.name)}<small>${d.pages} pág. · ${d.rows.length} fragmentos${d.empty?' · '+d.empty+' pág. sin texto':''}</small></span></label>${btn('Quitar','documents.splice('+i+',1);redraw()','','text')}</div>`).join('')}</div>`:''}
  </section>
  <section class="box setup"><h2>Configura tu examen</h2><div class="choices">${Object.entries(modes).map(([m,[title,desc,k]],i)=>`<button class="choice ${mode===m?'chosen':''}" aria-pressed="${mode===m}" onclick="mode='${m}';redraw()">${mark(k,i)}<span class="flex">${title}<small>${desc}</small></span><i></i></button>`).join('')}</div>
- <div class="formgrid"><label>Preguntas<select onchange="quantity=+this.value">${[3,5,10,15,20,30].map(n=>`<option ${quantity===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Asignatura<select onchange="examSubject=this.value">${selectOptions(examSubject)}</select></label></div>
+ <div class="formgrid"><label>Preguntas<select onchange="quantity=+this.value">${[3,5,10,15,20,30].map(n=>`<option ${quantity===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Asignatura<select onchange="examSubject=this.value">${selectOptions(db.subjects.includes(examSubject)?examSubject:timer?.subject)}</select></label></div>
  <button class="primary stack" style="width:100%" onclick="beginExam()" ${busy||!chosen.length?'disabled':''}>${icon('play')}Empezar examen</button>
  <small>${mode==='test'?'Corrección automática con la frase original.':'Autoevaluación con el fragmento original.'} La cantidad se adapta al material disponible.</small></section></div>
  ${chosen.length?`<section class="box stack"><div class="row"><h2>Resumen por tema</h2><div class="tools"><select aria-label="Extensión del resumen" onchange="detail=+this.value;redraw()">${[[3,'Breve'],[5,'Medio'],[10,'Detallado']].map(([n,t])=>`<option value="${n}" ${detail===n?'selected':''}>${t}</option>`).join('')}</select>${btn('Descargar','summaryDownload()','files','text')}</div></div>
@@ -109,7 +109,7 @@ function summaryDownload(){
 }
 function syncExamTime(next){
  if(!quiz||quiz.done)return
- const active=next===5&&!document.hidden
+ const active=next===5&&!demo&&!document.hidden
  if(!active&&quiz.since!=null){
   quiz.elapsed+=Math.max(0,Date.now()-quiz.since)
   quiz.since=null
@@ -124,11 +124,19 @@ function beginExam(retry){
  const qs=retry||Learn.questions(chosen,mode,quantity)
  if(!qs.length)return toast('Faltan frases para crear estas preguntas. Añade otro tema o cambia de modalidad.')
  if(!retry&&qs.length<quantity)toast('Hay material para '+qs.length+' preguntas distintas.')
- quiz={qs:qs.map(q=>({...q})),answers:[],start:Date.now(),elapsed:0,since:null,timerId:timer?.id,subject:db.subjects.includes(examSubject)?examSubject:db.subjects[0],draft:'',saved:false}
+ const selected=db.subjects.includes(examSubject)?examSubject:(timer?.subject||db.subjects[0])
+ const linked=timer&&selected===timer.subject
+ if(timer&&!linked&&timer.mode!=='pause'){
+  if(!confirm('El examen de '+selected+' se guardará por separado. ¿Pausar el reloj de '+timer.subject+' y empezar?')||!switchMode('pause'))return
+ }
+ if(linked&&timer.mode!=='focus'){
+  if(!confirm('¿Retomar el reloj de '+selected+' para contar el tiempo de examen?')||!switchMode('focus'))return
+ }
+ quiz={qs:qs.map(q=>({...q})),answers:[],start:Date.now(),elapsed:0,since:null,timerId:linked?timer.id:undefined,subject:selected,draft:'',saved:false}
  go(5)
 }
 function endQuiz(){
- if(!quiz.done&&!confirm('¿Salir de este examen? Se perderán las respuestas en curso.'))return
+ if(!quiz.saved&&!confirm(quiz.done?'¿Salir sin guardar la nota en el historial?':'¿Salir de este examen? Se perderán las respuestas en curso.'))return
  stopVoice();quiz=null;go(5)
 }
 function examView(){

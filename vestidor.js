@@ -74,7 +74,7 @@ function levels(g){
  <section class="box stack"><h2>Próximos cambios de halo</h2><div class="rack">${[1,2,3].map(i=>{const lv=(prestige+i)*25;return `<div class="goods">${owl(lv,Lua.outfit(db,g.level))}<b>Nivel ${lv}</b><small>Halo ${prestige+i}</small></div>`}).join('')}</div></section>`
 }
 function inspect(id){category=Lua.item(id).slot;onlyMine=false;luaPage=1;preview=id;go(6)}
-function demoData(){return demo?{...sample(),closet:tryOn}:db}
+function demoData(){return demo?{...sample(),closet:tryOn,room:demoRoom}:db}
 function outfitAction(){
  const data=demoData(),g=Growth.profile(data.sessions)
  const it=Lua.item(preview)

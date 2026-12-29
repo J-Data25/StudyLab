@@ -1,0 +1,20 @@
+.habitat{width:100%;display:block;border-radius:8% / 14%;box-shadow:0 10px 24px #37206e20}
+.visitLua{gap:10px}
+.glow{animation:twinkle 3s ease-in-out infinite alternate}
+.glow:nth-child(even){animation-delay:-2s}
+.tenant{animation:breathe 4s ease-in-out infinite;transform-origin:50% 88%}
+@keyframes twinkle{to{opacity:.57}}
+@keyframes breathe{50%{transform:scaleY(1.02)}}
+.hideout{display:grid;grid-template-columns:1.2fr 1fr;gap:26px;align-items:center}
+.hideout h3{margin:14px 0 6px;font-size:15px}
+.treasure{padding:14px;border-radius:18px;background:var(--soft);margin-top:12px;font-weight:650}
+.treasure small,.treasure progress{display:block;width:100%;accent-color:var(--accent);margin-top:5px}
+.samples{display:flex;flex-wrap:wrap;gap:5px}
+.samples button{font-size:13px;border:1px solid var(--line);border-radius:16px;padding:8px 11px;min-height:40px}
+.samples button[aria-pressed=true]{background:var(--accent);color:var(--surface,white)}
+.samples button:disabled{opacity:.65;cursor:default}
+.loot{text-align:center}.loot strong{display:block;font-size:58px;color:#e59929;animation:breathe 1s infinite}.loot button{margin:16px auto}
+button.barcol{border:none;background:none;padding:0;gap:0;min-width:0}
+button.barcol:hover,button.barcol:focus-visible{background:var(--soft)}
+@media(max-width:800px){.hideout{grid-template-columns:1fr;gap:17px}.hideout .habitat{max-width:430px;margin:auto}.sectionTabs button{flex:1 0 auto;min-height:40px}.visitLua{gap:6px}}
+@media(prefers-reduced-motion:reduce){.tenant,.glow,.loot strong,.habitat *{animation:none!important}}

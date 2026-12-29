@@ -4,6 +4,16 @@
 
 **Aplicación web en español · JavaScript · Python · SQLite · PDF.js incluido**
 
+## StudyLab 6.0.1 · El refugio de Lúa y las sesiones de examen
+
+Al completar 15 minutos efectivos puedes abrir el cofre diario y personalizar el refugio. El gráfico semanal permite consultar las sesiones de cada día.
+
+La 6.0.1 separa los exámenes de otras asignaturas del cronómetro activo, protege las notas antes de salir y permite recuperar una copia válida cuando el historial local está dañado.
+
+**36 simulaciones superadas** con los recursos del APK. Incluyen 500 sesiones aleatorias, 90 exámenes y un cambio de hora. La instalación en un teléfono físico sigue pendiente de prueba.
+
+[Informe de pruebas](Pruebas-StudyLab-6.0.1.md) · [Proyecto Android y simulaciones reproducibles](StudyLab-Android-6.0.1.zip)
+
 ## StudyLab 5.1.1 · Correcciones de sesiones y exámenes
 
 La nota de un examen se vincula a su sesión original para evitar duplicar minutos. El tiempo de examen excluye los periodos en los que se oculta la página o se sale del examen. También se protege la restauración de copias cuando hay una sesión o un examen pendiente.
