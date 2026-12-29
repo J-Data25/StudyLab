@@ -1,5 +1,6 @@
 'use strict'
-const {day,shift,monday,net,stats,valid,clock}=SL
+const {day,shift,monday,net,stats,clock}=SL
+const valid=d=>SL.valid(d)&&Agenda.validate(d)
 const $=id=>document.getElementById(id)
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
@@ -62,11 +63,13 @@ function sample(){
     d.sessions.push({id:'demo'+i+'-'+j,subject:d.subjects[a],topic:['Uniones y filtros','Limpieza con pandas','Modelo en estrella','Comprensión oral'][a],
       date:shift(day(),-i),total:(45+((i*17+j*29)%50))*60,pause:300,lost:60*(1+i%9),interruptions:i%3+1,questions:10,right:6+(i+j)%5,note:''})
   }
+  d.plans=[{subject:'SQL',topic:'Uniones y filtros',start:shift(day(),-2),end:shift(day(),3),minutes:200},{subject:'Python',topic:'Limpieza con pandas',start:day(),end:shift(day(),6),minutes:300}]
+  d.deck=[{front:'¿Qué filas conserva un LEFT JOIN?',back:'Todas las de la tabla izquierda, aunque no haya coincidencia en la derecha.',source:'SQL',due:day(),step:0}]
   return d
 }
 function toggleDemo(){tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
 function go(n){if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
-const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf'],['Progreso','bolt']]
+const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf'],['Progreso','bolt'],['Mi plan','calendar']]
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
 const selectOptions=(v,all=false)=>(all?'<option value="">Todas las asignaturas</option>':'')+db.subjects.map(s=>`<option ${v===s?'selected':''}>${html(s)}</option>`).join('')
 const periods={week:'Esta semana',previous:'Semana pasada',seven:'Últimos 7 días',month:'Últimos 30 días',all:'Todo el historial'}
@@ -114,7 +117,7 @@ function sessions(list,short=false){
 function home(){
  const start=demo?shift(day(),-6):monday(day()),list=sorted().filter(s=>s.date>=start),a=stats(list)
  const g=Growth.profile(db.sessions)
- return `${dashboard(g)}
+ return `${dashboard(g)}${planBanner()}
  <div class="row stack"><h2>${demo?'Últimos siete días':'Esta semana'}</h2>${btn('Ver análisis','go(2)','chart','text')}</div>
  ${cards(a)}
  ${demo?"":studyBanner()}
@@ -160,7 +163,7 @@ function render(){
  $('nav').innerHTML=navItems.map(([n,k],i)=>btn(i===1&&timer?'En curso':n,'go('+i+')',k,tab===i?'selected':'')).join('')
  $('backup').innerHTML=icon('files')+' Mis datos'
  $('notice').innerHTML=storageIssue?'<div class="banner">Almacenamiento no disponible o datos incompatibles. No se guardarán cambios. Revisa los permisos del navegador.</div>':demo?'<div class="row banner">Ejemplo · Datos simulados'+btn('Volver a mis datos','toggleDemo()','','text')+'</div>':timer&&tab!==1?'<div class="row banner">Sesión abierta · '+html(timer.subject)+btn('Continuar','go(1)','','text')+'</div>':''
- $('app').innerHTML=[home,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook,achievements][tab]()
+ $('app').innerHTML=[home,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook,achievements,planView][tab]()
  db=real
  tick()
 }
@@ -181,7 +184,7 @@ function editSubject(i){
    if(!name||db.subjects.some((x,j)=>j!==i&&x.toLowerCase()===name.toLowerCase()))return warn('Usa un nombre único.')
    if(timer&&timer.subject===old)return warn('Finaliza primero la sesión en curso.')
    const subjects=[...db.subjects];subjects[i??subjects.length]=name
-   if(save({...db,subjects,sessions:db.sessions.map(x=>x.subject===old?{...x,subject:name}:x)})){
+   if(save({...db,subjects,plans:(db.plans||[]).map(x=>x.subject===old?{...x,subject:name}:x),sessions:db.sessions.map(x=>x.subject===old?{...x,subject:name}:x)})){
     if(subject===old)subject=name
     modal.close();render()
    }
@@ -189,6 +192,7 @@ function editSubject(i){
 }
 function removeSubject(i){
  const s=db.subjects[i]
+ if(db.plans?.some(x=>x.subject===s))return warn("Quita primero las metas de esta asignatura en Mi plan.")
  if(db.subjects.length<2||db.sessions.some(x=>x.subject===s)||timer?.subject===s)return warn('Conserva al menos una asignatura. Solo se pueden eliminar las que no tienen sesiones.')
  if(confirm('¿Eliminar '+s+'?')&&save({...db,subjects:db.subjects.filter(x=>x!==s)})){subject='';modal.close();render()}
 }
@@ -292,7 +296,7 @@ function csv(){
  download('StudyLab-'+(demo?'ejemplo-':'')+day()+'.csv','\ufeff'+rows.map(row=>row.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8')
 }
 function files(){
- popup('Mis datos',`<p class="full">El historial se guarda en este dispositivo. Para cambiar de dispositivo o antes de borrar los datos del navegador, descarga una copia JSON. La sesión en curso queda fuera de la copia.</p>
+ popup('Mis datos',`<p class="full">El historial, las metas y las tarjetas con fragmentos de apuntes se guardan en este dispositivo. Para cambiar de dispositivo o antes de borrar los datos del navegador, descarga una copia JSON. La sesión en curso queda fuera de la copia.</p>
  ${btn('Descargar copia','backupJSON()','files','primary')}${btn('Restaurar copia',"$('importer').click()")}
  <input hidden type="file" id="importer" accept=".json" onchange="restore(this.files[0])">
  <p class="full muted">Para analizar sesiones en Excel o Python, abre Análisis, elige el periodo y exporta el CSV. Las duraciones se expresan en segundos.</p>

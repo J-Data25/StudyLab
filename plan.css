@@ -1,0 +1,20 @@
+nav button:nth-child(5){grid-column:auto}
+.today,.planGrid,.route,.recall{overflow-wrap:anywhere}
+.today{border-left:5px solid #45bba5;padding:14px 20px}
+.today .flex,.route>div{min-width:0}
+.route{margin:18px 0;display:flex;align-items:center;justify-content:space-between;padding:18px 5%;border-radius:24px;background:linear-gradient(112deg,#ddf7ee,#eae6ff)}
+.route h2{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em;margin:10px 0}
+.route p{max-width:570px;margin:0}
+.route .buddy{width:29%;min-width:110px;max-width:245px;height:auto;flex-shrink:0}
+.night .route{background:linear-gradient(110deg,#133a3d,#352c53)}
+.planGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.planGrid .box{min-width:0}
+.planGrid .row,.planGrid .tools,.recall .tools{flex-wrap:wrap}
+.planGrid .line{display:block;padding:18px 0}
+.planGrid h3,.recall h3{margin:9px 0}
+.planGrid .track{margin:10px 0}
+.planGrid summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.recall p,.planGrid details p{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:14px}
+@media(min-width:1050px){nav button{padding-inline:6px;font-size:14px}}
+@media(max-width:780px){.planGrid{grid-template-columns:100%}.route{position:relative;display:block;padding:20px}.route .buddy{position:absolute;top:2px;right:2px;width:98px;min-width:0}.route h2,.route .eyebrow{max-width:calc(100% - 85px)}.route p{font-size:14px;margin-top:18px}.today{padding:12px}.today .mark{display:none}.today button{flex-shrink:0}}
+@media(min-width:1181px){nav button{white-space:nowrap;gap:4px;padding-inline:4px;font-size:13px}}

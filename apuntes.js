@@ -47,7 +47,7 @@ function notebook(){
  ${chosen.length?`<section class="box stack"><div class="row"><h2>Resumen por tema</h2><div class="tools"><select aria-label="Extensión del resumen" onchange="detail=+this.value;redraw()">${[[3,'Breve'],[5,'Medio'],[10,'Detallado']].map(([n,t])=>`<option value="${n}" ${detail===n?'selected':''}>${t}</option>`).join('')}</select>${btn('Descargar','summaryDownload()','files','text')}</div></div>
  <p class="muted">Selección automática de hasta ${detail} frases clave por tema, en el orden de los apuntes.</p>
  ${chosen.map(d=>`<article class="summary"><h3>${html(d.name)}</h3><ul>${Learn.summary(d,detail).map(r=>`<li>${html(r.text)} <b>p. ${r.page}</b></li>`).join('')}</ul></article>`).join('')}</section>`:''}
- <p class="muted stack">Los apuntes, los resúmenes y los exámenes se eliminan al recargar o cerrar la pestaña. Puedes guardar los resultados en el historial. No se leen imágenes ni PDF escaneados sin texto.</p>`
+ <p class="muted stack">Los apuntes, los resúmenes y los exámenes se eliminan al recargar o cerrar la pestaña. Puedes guardar el resultado en el historial y conservar los fallos como tarjetas en Mi plan. No se leen imágenes ni PDF escaneados sin texto.</p>`
 }
 function clearDocs(){if(!busy&&confirm('¿Quitar todos los temas de esta pestaña?')){documents=[];errors=[];redraw()}}
 function pasteLesson(){
@@ -164,7 +164,7 @@ function resultView(){
  <p>${pct(100*score/total)} de aciertos · ${duration(quiz.seconds)}</p><h2>${score===total?'¡Has completado el examen sin fallos!':'Ya sabes qué repasar'}</h2></div>
  ${names.map(name=>{const n=quiz.qs.filter(q=>q.name===name).length,r=n-bad.filter(q=>q.name===name).length;return `<div class="line"><div class="row"><b>${html(name)}</b><span>${r}/${n}</span></div>${progress(100*r/n,1)}</div>`}).join('')}
  <div class="tools stack">${quiz.saved?'<b>Guardado en tu historial</b>':btn(timer?'Finalizar sesión con resultado':'Guardar como sesión','saveExam()','check','primary')}
- ${bad.length?btn('Repetir fallos','retryMissed()','history'):''}${btn('Volver a apuntes','endQuiz()','book','text')}</div>
+ ${bad.length?btn('Guardar fallos en Mi plan','keepMisses()','book')+btn('Repetir fallos','retryMissed()','history'):''}${btn('Volver a apuntes','endQuiz()','book','text')}</div>
  <p class="muted stack">${timer?'Si guardas, se usará la sesión del cronómetro para evitar contar el tiempo dos veces.':'Guarda antes de iniciar otro examen si quieres conservar la nota.'}</p>
  <h2 class="stack">Revisión</h2>
  ${quiz.qs.map((q,i)=>`<details class="review" ${quiz.answers[i].right?'':'open'}><summary>${quiz.answers[i].right?'✓ Acierto':'↺ Repasar'} · ${i+1}. ${html(q.name)} · pág. ${q.page}</summary><b>${html(q.prompt)}</b>${quiz.answers[i].response?'<p>Tu respuesta · '+html(quiz.answers[i].response)+'</p>':''}<p class="source">${html(q.text)}</p></details>`).join('')}</div>`

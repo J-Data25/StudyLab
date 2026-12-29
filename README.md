@@ -6,6 +6,16 @@
 
 ![Panel de StudyLab con datos simulados](panel-3.jpg)
 
+## StudyLab 4.0 · Mi plan
+
+Crea una meta por asignatura y tema con un total de minutos y una fecha límite. La agenda prioriza el vencimiento más próximo y reparte el trabajo entre los días restantes, incluido hoy. El cronómetro propone bloques de hasta 25 minutos. Solo cuentan los segundos efectivos de las sesiones guardadas del mismo tema desde el día de creación de la meta.
+
+Crea tarjetas a mano o guarda los fallos de un examen. Al hacerlo conservas la pregunta, el fragmento original y la referencia de página en el dispositivo y en las copias JSON. El repaso es una autoevaluación. Los intervalos son 1, 3, 7, 14, 30 y 60 días. Un fallo reinicia la serie al día siguiente. Las tarjetas no dan XP adicionales.
+
+[Proyecto Android 4.0](StudyLab-Android-4.0.zip) · La beta distribuida usa el mismo paquete y certificado que la 3.1. El proyecto no incluye claves. Descarga una copia de tus datos antes de actualizar.
+
+Las pruebas de agenda se ejecutan con `node pruebas-plan.js`. Cubren el cambio de año, la exclusión de pausas y distracciones, las fechas vencidas, los duplicados y la compatibilidad con los datos anteriores.
+
 ## StudyLab 3.1 · El vestidor de Lúa
 
 Cada 150 XP se gana un nivel sin límite. Lúa recibe 11 piezas gratuitas hasta el nivel 100 y su halo evoluciona cada 25 niveles a partir del 100. El vestidor añade 25 artículos de seis categorías. Se pueden probar antes de gastar las monedas virtuales de las misiones.
