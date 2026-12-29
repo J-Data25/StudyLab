@@ -40,9 +40,27 @@ let db=initial(),timer=null,storageIssue=false,raw=null
 try{
   raw=localStorage.getItem(KEY)
   if(raw){const d=JSON.parse(raw);if(!valid(d))throw Error();db=d}
+ }catch{storageIssue=true}
+let timerWarning=false
+if(!storageIssue){
+ try{
   timer=JSON.parse(localStorage.getItem(TKEY))
-  if(timer&&db.sessions.some(x=>x.id===timer.id)){localStorage.removeItem(TKEY);timer=null}
-}catch{storageIssue=true}
+  if(timer!==null){
+   if(!timer||typeof timer.id!=='string'||!/^[a-z0-9-]{1,60}$/i.test(timer.id)||
+    !db.subjects.includes(timer.subject)||typeof timer.topic!=='string'||!timer.topic.trim()||timer.topic.length>100||
+    typeof timer.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(timer.date)||shift(timer.date,0)!==timer.date||
+    !['focus','pause','lost'].includes(timer.mode)||!Number.isSafeInteger(timer.stamp)||timer.stamp<=0||
+    !['total','pause','lost','interruptions','target'].every(k=>Number.isSafeInteger(timer[k])&&timer[k]>=0)||net(timer)<0)throw Error()
+   if(db.sessions.some(x=>x.id===timer.id)){localStorage.removeItem(TKEY);timer=null}
+  }
+ }catch{
+  timer=null;timerWarning=true
+  try{
+   const broken=localStorage.getItem(TKEY)
+   if(broken!==null){localStorage.setItem(TKEY+'.recovery',broken);localStorage.removeItem(TKEY)}
+  }catch{storageIssue=true}
+ }
+}
 let demo=false,tab=0,subject='',range='week',page=0,messageTimeout
 const modal=$('modal')
 function toast(s){$('toast').textContent=s;clearTimeout(messageTimeout);messageTimeout=setTimeout(()=>$('toast').textContent='',4200)}
@@ -69,7 +87,7 @@ function sample(){
   return d
 }
 function toggleDemo(){selectedDay="";tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
-function go(n){if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
+function go(n){syncExamTime(n);if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
 const selectOptions=(v,all=false)=>(all?'<option value="">Todas las asignaturas</option>':'')+db.subjects.map(s=>`<option ${v===s?'selected':''}>${html(s)}</option>`).join('')
 const periods={week:'Esta semana',previous:'Semana pasada',seven:'Últimos 7 días',month:'Últimos 30 días',all:'Todo el historial'}
@@ -206,21 +224,24 @@ function goal(){
 const asMinutes=n=>Number((n/60).toFixed(4))
 function entry(id='',fromTimer=false,preset=null){
  const current=db.sessions.find(x=>x.id===id)
- const x=current||preset||(fromTimer?timer:{subject:subject||db.subjects[0],date:day(),total:1500,pause:0,lost:0,interruptions:0})
- const time=(label,k)=>field(label,k,asMinutes(x[k]),'type="number" step="any" min="0" max="1440" required')
+ let x=preset||current||(fromTimer?timer:{subject:subject||db.subjects[0],date:day(),total:1500,pause:0,lost:0,interruptions:0})
+ const long=x.total>86400
+ const adjustment=long?'<p class="full banner">Sesión de más de un día. Revisa los minutos antes de guardar. Se admiten hasta 24 horas sin pausas y hasta 30 días en total.</p>':''
+ const time=(label,k)=>field(label,k,asMinutes(x[k]),'type="number" step="any" min="0" max="'+(long&&k!=='lost'?43200:1440)+'" required')
  popup(current?'Editar sesión':fromTimer?'Finalizar sesión':'Añadir sesión',
- pick(x.subject)+field('Fecha','date',x.date,'type="date" max="'+day()+'" required')+topicInput(x.topic)+
+ adjustment+pick(x.subject)+field('Fecha','date',x.date,'type="date" max="'+day()+'" required')+topicInput(x.topic)+
  '<small class="full">El total incluye pausas y distracciones. Puedes ajustar los tiempos en minutos.</small>'+
  time('Total (min)','total')+time('Pausas (min)','pause')+time('Distracción (min)','lost')+num('N.º de distracciones','interruptions',x.interruptions)+
  '<b class="full" id="estimate"></b>'+num('Preguntas realizadas','questions',x.questions||0)+num('Aciertos','right',x.right||0)+
  `<label class="full">Notas y dudas (opcional)<textarea name="note" maxlength="600" placeholder="¿Qué quieres repasar?">${html(x.note)}</textarea></label>`+
- (id?btn('Eliminar sesión',`removeEntry('${id}')`,'','danger text'):''),
+ (id&&!preset?.examResult?btn('Eliminar sesión',`removeEntry('${id}')`,'','danger text'):''),
  f=>{
   const s={...f,id:id||(fromTimer?timer.id:crypto.randomUUID()),topic:f.topic.trim(),note:f.note.trim()}
   for(const k of ['total','pause','lost'])s[k]=Math.round(60*f[k])
   for(const k of ['questions','right','interruptions'])s[k]=Number(f[k])
   if(!s.topic)return warn('Escribe un tema.')
   if(net(s)<=0)return warn('El tiempo efectivo debe ser positivo. Revisa las pausas y distracciones.')
+  if(s.total-s.pause>86400)return warn('Revisa el tiempo sin pausas. El máximo es de 24 horas.')
   if(s.right>s.questions)return warn('Los aciertos no pueden superar las preguntas.')
   if(fromTimer&&!timerFresh())return
   if(save({...db,sessions:[s,...db.sessions.filter(y=>y.id!==s.id)]})){
@@ -310,14 +331,18 @@ function backupJSON(){
 }
 async function restore(file){
  if(!file)return
- if(timer||demo)return warn('Cierra la sesión o sal del ejemplo antes de restaurar.')
+ if(quiz&&!quiz.saved)return warn('Guarda o cierra el examen antes de restaurar.')
+ if(timer||demo||!timerFresh())return warn('Cierra la sesión o sal del ejemplo antes de restaurar.')
  try{
   const next=JSON.parse(await file.text())
   if(!valid(next))throw Error()
+  if(timer||!timerFresh())return warn('Hay una sesión abierta. Finalízala antes de restaurar.')
   if(confirm('La copia contiene '+next.sessions.length+' sesiones. ¿Reemplazar los datos actuales?')&&save(next)){
-    subject='';range='week';modal.close();go(0);toast('Copia restaurada')
+    stopVoice();quiz=null;subject='';range='week';modal.close();go(0);toast('Copia restaurada')
   }
  }catch{warn('La copia no tiene un formato válido de StudyLab.')}
 }
 window.addEventListener('storage',e=>{if([KEY,TKEY,null].includes(e.key))toast('Hay cambios en otra pestaña. Recarga antes de continuar.')})
 render()
+
+if(timerWarning)toast('No se pudo reanudar el reloj. El historial sigue guardado.')

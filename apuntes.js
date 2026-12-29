@@ -107,13 +107,24 @@ async function readFiles(files){
 function summaryDownload(){
  download('StudyLab-resumen.txt',selectedDocs().map(d=>d.name+'\n'+Learn.summary(d,detail).map(r=>'• '+r.text+' (p. '+r.page+')').join('\n\n')).join('\n\n'),'text/plain;charset=utf-8')
 }
+function syncExamTime(next){
+ if(!quiz||quiz.done)return
+ const active=next===5&&!document.hidden
+ if(!active&&quiz.since!=null){
+  quiz.elapsed+=Math.max(0,Date.now()-quiz.since)
+  quiz.since=null
+ }else if(active&&quiz.since==null)quiz.since=Date.now()
+}
+window.addEventListener('visibilitychange',()=>syncExamTime(tab))
+window.addEventListener('pagehide',()=>syncExamTime(-1))
+window.addEventListener('pageshow',()=>syncExamTime(tab))
 function beginExam(retry){
  stopVoice()
  const chosen=selectedDocs()
  const qs=retry||Learn.questions(chosen,mode,quantity)
  if(!qs.length)return toast('Faltan frases para crear estas preguntas. Añade otro tema o cambia de modalidad.')
  if(!retry&&qs.length<quantity)toast('Hay material para '+qs.length+' preguntas distintas.')
- quiz={qs:qs.map(q=>({...q})),answers:[],start:Date.now(),subject:db.subjects.includes(examSubject)?examSubject:db.subjects[0],draft:'',saved:false}
+ quiz={qs:qs.map(q=>({...q})),answers:[],start:Date.now(),elapsed:0,since:null,timerId:timer?.id,subject:db.subjects.includes(examSubject)?examSubject:db.subjects[0],draft:'',saved:false}
  go(5)
 }
 function endQuiz(){
@@ -152,20 +163,22 @@ function advance(correct){
  quiz.answers.push({right:mode==='test'?q.options[quiz.choice]===q.answer:correct,response:mode==='test'?q.options[quiz.choice]:quiz.draft})
  quiz.draft='';quiz.choice=null;quiz.shown=false
  if(quiz.answers.length===quiz.qs.length){
-   quiz.done=true;quiz.seconds=Math.max(1,Math.round((Date.now()-quiz.start)/1000))
+   syncExamTime(-1);quiz.done=true;quiz.seconds=Math.max(1,Math.round(quiz.elapsed/1000))
  }
  go(5)
 }
 function mistakes(){return quiz.qs.filter((_,i)=>!quiz.answers[i].right)}
 function resultView(){
+ const linked=timer&&timer.id===quiz.timerId
+ const recorded=db.sessions.some(s=>s.id===quiz.timerId)
  const total=quiz.answers.length,bad=mistakes(),score=total-bad.length
  const names=[...new Set(quiz.qs.map(q=>q.name))]
  return `<div class="box exam"><div class="score"><span class="pill">${mode==='test'?'Tipo test · Corrección automática':modes[mode][0]+' · Autoevaluación'}</span><h1>${score} / ${total}</h1>
  <p>${pct(100*score/total)} de aciertos · ${duration(quiz.seconds)}</p><h2>${score===total?'¡Has completado el examen sin fallos!':'Ya sabes qué repasar'}</h2></div>
  ${names.map(name=>{const n=quiz.qs.filter(q=>q.name===name).length,r=n-bad.filter(q=>q.name===name).length;return `<div class="line"><div class="row"><b>${html(name)}</b><span>${r}/${n}</span></div>${progress(100*r/n,1)}</div>`}).join('')}
- <div class="tools stack">${quiz.saved?'<b>Guardado en tu historial</b>':btn(timer?'Finalizar sesión con resultado':'Guardar como sesión','saveExam()','check','primary')}
+ <div class="tools stack">${quiz.saved?'<b>Guardado en tu historial</b>':btn(linked?'Finalizar sesión con resultado':recorded?'Añadir nota a la sesión':'Guardar como sesión','saveExam()','check','primary')}
  ${bad.length?btn('Guardar fallos en Mi plan','keepMisses()','book')+btn('Repetir fallos','retryMissed()','history'):''}${btn('Volver a apuntes','endQuiz()','book','text')}</div>
- <p class="muted stack">${timer?'Si guardas, se usará la sesión del cronómetro para evitar contar el tiempo dos veces.':'Guarda antes de iniciar otro examen si quieres conservar la nota.'}</p>
+ <p class="muted stack">${recorded?'La nota se añade sin duplicar la duración.':linked?'Si guardas, se usará la sesión del cronómetro para evitar contar el tiempo dos veces.':'Guarda antes de iniciar otro examen si quieres conservar la nota.'}</p>
  <h2 class="stack">Revisión</h2>
  ${quiz.qs.map((q,i)=>`<details class="review" ${quiz.answers[i].right?'':'open'}><summary>${quiz.answers[i].right?'✓ Acierto':'↺ Repasar'} · ${i+1}. ${html(q.name)} · pág. ${q.page}</summary><b>${html(q.prompt)}</b>${quiz.answers[i].response?'<p>Tu respuesta · '+html(quiz.answers[i].response)+'</p>':''}<p class="source">${html(q.text)}</p></details>`).join('')}</div>`
 }
@@ -177,10 +190,17 @@ function saveExam(){
  if(!quiz.done||quiz.saved)return
  const names=[...new Set(quiz.qs.map(q=>q.name))]
  const wrong=mistakes()
- if(timer&&!switchMode('pause'))return
- const base=timer||{date:day(new Date(quiz.start)),subject:db.subjects.includes(quiz.subject)?quiz.subject:db.subjects[0],topic:names.join(' + ').slice(0,100),total:quiz.seconds,pause:0,lost:0,interruptions:0}
- entry('',!!timer,{...base,examResult:true,questions:quiz.answers.length,right:quiz.answers.length-wrong.length,
-  note:(modes[mode][0]+(mode==='test'?'':' · Autoevaluación')+' · '+names.join(', ')+(wrong.length?'\nRepasar '+[...new Set(wrong.map(q=>q.name+' p. '+q.page))].join(', '):'')).slice(0,600)})
+ const linked=timer&&timer.id===quiz.timerId
+ const recorded=db.sessions.find(s=>s.id===quiz.timerId)
+ if(linked&&!switchMode('pause'))return
+ const base=recorded||(linked?timer:null)||{date:day(new Date(quiz.start)),subject:db.subjects.includes(quiz.subject)?quiz.subject:db.subjects[0],topic:names.join(' + ').slice(0,100),total:quiz.seconds,pause:0,lost:0,interruptions:0}
+ const note=(modes[mode][0]+(mode==='test'?'':' · Autoevaluación')+' · '+names.join(', ')+(wrong.length?'\nRepasar '+[...new Set(wrong.map(q=>q.name+' p. '+q.page))].join(', '):''))
+ let questions=quiz.answers.length,right=questions-wrong.length
+ if(recorded?.questions){
+  if(!confirm('La sesión ya tiene respuestas. ¿Sumar este examen a los resultados existentes?'))return
+  questions+=recorded.questions;right+=recorded.right
+ }
+ entry(recorded?.id||'',!!linked,{...base,examResult:true,questions,right,note:[base.note,note].filter(Boolean).join('\n').slice(0,600)})
 }
 function speakQuestion(){
  if(!window.speechSynthesis)return toast('La lectura en voz alta no está disponible.')

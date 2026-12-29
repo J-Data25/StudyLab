@@ -4,6 +4,14 @@
 
 **Aplicación web en español · JavaScript · Python · SQLite · PDF.js incluido**
 
+## StudyLab 5.1.1 · Correcciones de sesiones y exámenes
+
+La nota de un examen se vincula a su sesión original para evitar duplicar minutos. El tiempo de examen excluye los periodos en los que se oculta la página o se sale del examen. También se protege la restauración de copias cuando hay una sesión o un examen pendiente.
+
+**23 de 23 simulaciones superadas** en Node 24 con datos sintéticos, frente a 15 de 23 en la 5.1. Pendiente de validación en un teléfono Android.
+
+[Informe de pruebas](Pruebas-StudyLab-5.1.1.md) · [Proyecto Android y simulaciones reproducibles](StudyLab-5.1.1-QA.zip)
+
 ## StudyLab 5.1 · Inicio simplificado
 
 <img src="Inicio-5.1.jpg" alt="Inicio de StudyLab con una sesión de SQL de ejemplo" width="300">

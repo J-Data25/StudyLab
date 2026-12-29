@@ -27,7 +27,7 @@ const SL = (() => {
       Array.isArray(db.sessions)&&distinct(db.sessions.map(s=>s.id))&&db.sessions.every(s=>
         /^[a-z0-9-]{1,60}$/i.test(s.id)&&typeof s.id==='string'&&db.subjects.includes(s.subject)&&
         name(s.topic,100)&&typeof s.note==='string'&&s.note.length<=600&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)&&
-        shift(s.date,0)===s.date&&s.date<=day()&&int(s.total,86400)&&net(s)>0&&int(s.pause,86400)&&
+        shift(s.date,0)===s.date&&s.date<=day()&&int(s.total,2592000)&&net(s)>0&&int(s.pause,2592000)&&s.total-s.pause<=86400&&
         int(s.lost,86400)&&int(s.interruptions,99999)&&int(s.questions,99999)&&int(s.right,s.questions))
   }
   function clock(t,now){
