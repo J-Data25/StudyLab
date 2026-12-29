@@ -13,7 +13,7 @@ function celebrate(s){
  const next=s.questions&&s.right<s.questions?'Antes de cerrar, elige un error y explica por qué fallaste.':s.questions?'Prueba a explicar una respuesta sin mirar tus notas.':'Escribe de memoria la idea más importante de hoy.'
  popup('¡Sesión completada!',`<section class="full reward"><div class="starburst" aria-hidden="true">✦ <span>★</span> ✦</div><b>${duration(net(s))} de estudio efectivo · ${html(s.subject)}</b>
  <blockquote>«${words}»</blockquote><strong>${author}</strong><a href="${url}" rel="noreferrer" target="_blank">${book} ↗</a></section>
- <div class="full"><div class="row"><b>Objetivo semanal</b><span>${duration(w.focus)} / ${duration(db.goal)}</span></div>${progress(w.focus*100/db.goal,1)}</div>
+ ${gained(s)}<div class="full"><div class="row"><b>Objetivo semanal</b><span>${duration(w.focus)} / ${duration(db.goal)}</span></div>${progress(w.focus*100/db.goal,1)}</div>
  <p class="full">${next}</p>${btn('Ver análisis','modal.close();go(2)','chart')}${btn('Hecho','modal.close()','check','primary')}`)
 }
 let documents=[],busy=false,reading='',errors=[],quiz=null,mode='test',quantity=10,detail=5,examSubject='',reader

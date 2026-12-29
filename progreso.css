@@ -1,0 +1,80 @@
+.bar{gap:10px}.actions{gap:4px;flex-shrink:0}#theme{padding:9px}
+nav button{padding-inline:10px;gap:6px}
+.adventure{display:flex;align-items:center;justify-content:space-between;padding:18px 6%;border-radius:26px;background:radial-gradient(#fff9 1px,transparent 1.5px) right/21px 21px,linear-gradient(112deg,#eeeaff,#dfd8ff);position:relative;isolation:isolate;overflow:hidden}
+.adventure:before{content:'';position:absolute;inset:0;background:linear-gradient(95deg,#ebe7ff 28%,transparent 78%);z-index:-1}
+.intro{padding:16px 0}
+.intro h1{font-size:clamp(29px,3vw,40px);margin:7px 0;letter-spacing:-1.6px;line-height:1.15}
+.intro .eyebrow:first-letter{text-transform:uppercase}
+.intro p{color:#544e73}
+.intro .tools{margin-top:22px}
+.owl{width:37%;max-width:345px;display:block}
+.blink{transform-origin:180px 95px}
+@media(prefers-reduced-motion:no-preference){.blink{animation:blink 5s infinite}@keyframes blink{0%,91%,95%,100%{transform:scaleY(1)}93%{transform:scaleY(.04)}}}
+.journey{display:grid;grid-template-columns:2fr 1fr 1fr auto;align-items:center;gap:15px;margin-top:16px;padding:13px 22px}
+.journey button{text-align:left;font-size:16px;justify-content:flex-start;gap:12px}
+.journey button small{font-weight:400}.journey .track,.pet .track,.trophies .track{margin:8px 0}
+.rank{display:grid;place-items:center;min-width:45px;height:48px;clip-path:polygon(50% 0,98% 22%,98% 78%,50% 100%,2% 78%,2% 22%);font-size:21px;color:white;background:linear-gradient(135deg,#a591ff,#5632ce)}
+.quest,.pet{grid-template-columns:1fr 1fr}
+.pet{display:flex;align-items:center;gap:20px;padding:22px 4%;background:linear-gradient(95deg,#fff,#eeeaff)}
+.pet .owl{width:24%;max-width:200px}
+.pet h2{margin-bottom:5px}
+.trophies{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.trophies h3{margin:10px 0 2px}
+.trophies .mark{width:42px;height:42px}
+.locked .mark{filter:grayscale(1)}
+.heat{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,22px);grid-auto-flow:column;gap:5px;margin:20px 0}
+.heat button{padding:0;min-height:0;border-radius:5px}
+.heat button:hover{border-color:var(--ink)}.heat button:disabled{opacity:.35}
+.heat0{background:#eeedf6}.heat1{background:#d6d0fb}.heat2{background:#aa98f6}.heat3{background:#8469ea}.heat4{background:#4f32b6}
+.won{background:#d7f4e8;color:#006849}
+.night{color-scheme:dark;--ink:#f4f1ff;--muted:#c0bdd4;--line:#39364e;--accent:#b9aafe;--soft:#383056}
+.night body{background:#12121f}
+.night :is(header,.box,dialog,select,input,textarea,.outline,#backup,.preview-band,.dial>div,.score .pill){background:#211f32}
+.night :is(.adventure,.drop,.reward,.score,.pet,.timer){background:linear-gradient(120deg,#302b54,#282344)}
+.night .adventure:before{display:none}
+.night .hero{background-color:#302b54}
+.night :is(.eyebrow,.hero p,.intro p,.reward a,.summary li b,.summary li::marker,.barcol b){color:#d7cdff}
+.night .primary,.night .dark{background:#7254df;color:white}
+.night .primary:hover,.night .dark:hover{background:#8561fa}
+.night .track,.night .heat0{background:#3d3951}
+.night .bars{background:repeating-linear-gradient(to top,#464058 0 1px,transparent 1px 25%)}
+.night .mark{color:white;background:#4b406d}
+.night .pill,.night .chosen{background:#453b68;color:#e3ddfe}
+.night .banner{background:#534125}
+.night .danger,.night .error{color:#ffa3a8}
+.night .source small{color:#1d6b59}
+.night .right,.night .won{color:#b4ffdc;background:#194636}
+.night .wrong{background:#58323e;color:#ffe4e7}
+@media(max-width:1180px){nav button{flex-direction:column;gap:2px;font-size:13px}.journey{gap:6px;padding:10px}.journey button{padding:9px}}
+@media(max-width:940px){nav{justify-content:space-between}nav button{flex:auto}.bar{justify-content:space-between}.adventure{padding:13px 4%}.journey{grid-template-columns:1.6fr 1fr 1fr auto}.journey .primary{font-size:14px}.journey .primary svg{display:none}}
+@media(max-width:740px){
+ header .wrap{width:100%;padding-inline:4%}
+ nav{display:flex;gap:0;justify-content:space-between;overflow:auto}
+ nav button{min-width:fit-content;font-size:12px;gap:6px;padding:8px 7px;flex:1}
+ .adventure{padding:17px;display:block;border-radius:20px}
+ .adventure .owl{position:absolute;width:37%;right:-2%;top:12%;z-index:-1}
+ .intro{padding:0}.intro h1,.intro p,.intro .eyebrow{max-width:68%}
+ .intro h1{font-size:25px;letter-spacing:-1px}.intro p,.intro .eyebrow{font-size:13px}
+ .intro .tools{gap:7px}.intro button{flex:auto;font-size:13px;padding:10px 6px;gap:4px}
+ .journey{grid-template-columns:1fr 1fr;gap:2px 6px}
+ .journey .progressBtn{grid-column:1/-1}
+ .journey button{padding:7px;font-size:14px;gap:7px}
+ .journey .primary{grid-column:1/-1;justify-content:center;min-height:38px;margin-top:5px}
+ .journey .primary svg{display:inline}
+ .trophies{grid-template-columns:1fr 1fr;gap:9px}
+ .quest{grid-template-columns:1fr}
+ .heat{gap:4px;grid-template-rows:repeat(7,20px)}
+ .pet .owl{width:30%}
+ .pet{gap:5px;font-size:14px}
+ .cards{margin-top:6px}
+ .trophies h3{font-size:15px}
+ .rank{min-width:38px;height:41px}
+}
+@media(max-width:500px){
+ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:1px}
+ nav button{flex-direction:row;font-size:12px;padding:6px 1px;min-width:0;gap:3px}
+ nav button .icon{width:15px}
+ nav button:nth-child(5){grid-column:span 2}
+ .trophies .box{padding:13px}
+}
+@media(max-width:370px){nav button .icon{display:none}.intro button .icon{display:none}.intro .eyebrow{font-size:12px}.brand{font-size:18px}.actions{gap:0}#backup{padding-inline:8px}}

@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict')
+const {profile}=require('./progreso.js')
+const {valid}=require('./metrics.js')
+const today='2026-12-29'
+const s=(date,n=5,q=0)=>({date,id:date,subject:'SQL',topic:'JOIN',total:n*60+120,pause:60,lost:60,questions:q,right:q,interruptions:1,note:''})
+const sessions=[s('2026-12-27'),s('2026-12-28',25,5)]
+const old={version:1,sessions,subjects:['SQL'],goal:36000}
+assert.ok(valid(old))
+const copy=JSON.stringify(old)
+const g=profile(old.sessions,today)
+assert.equal(g.streak,2)
+assert.equal(g.xp,55)
+assert.equal(g.missions[2][1],1)
+assert.equal(profile(sessions,'2026-12-30').streak,0)
+assert.equal(profile(sessions,'2026-12-30').best,2)
+assert.equal(profile([s(today,4)],today).streak,0)
+assert.equal(profile([s(today,15,2),s(today,10,3)],today).xp,50)
+assert.equal(profile([s(today,120)],today).level,2)
+assert.equal(profile([s('2025-12-31'),s('2026-01-01'),s('2026-01-02')],'2026-01-02').bonus,40)
+assert.equal(profile([],today).xp,0)
+assert.equal(JSON.stringify(old),copy)
+console.log('Progreso, premios, cambios de semana y compatibilidad correctos')

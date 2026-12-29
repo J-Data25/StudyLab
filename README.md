@@ -4,7 +4,18 @@
 
 **Aplicación web en español · JavaScript · Python · SQLite · PDF.js incluido**
 
-![Panel de StudyLab con datos simulados](studylab-panel.jpg)
+![Panel de StudyLab con datos simulados](panel-3.jpg)
+
+## StudyLab 3.0 · Progreso y beta Android
+
+El panel transforma las sesiones en un calendario de 12 semanas, rachas, cuatro misiones y nueve medallas. Lúa, el búho de StudyLab, gana accesorios en los niveles 2, 5 y 10. El modo oscuro se activa con la luna de la cabecera.
+
+- Cada minuto efectivo suma 1 XP. Cada 150 XP se gana un nivel.
+- La racha cuenta los días consecutivos con al menos cinco minutos efectivos. Si todavía no has estudiado hoy, la racha de ayer sigue disponible.
+- Los premios diarios son 15 XP por 25 minutos y 10 XP por responder cinco preguntas. Los semanales son 40 XP por tres días de estudio y 30 XP por dos horas efectivas.
+- El cálculo usa el historial completo y se actualiza al corregir o restaurar datos. Se puede verificar con `node pruebas-progreso.js`.
+
+[Proyecto Android para desarrollo](StudyLab-Android-3.0.zip) · Incluye el código Java, configuración de Gradle, recursos locales y plan de pruebas. La beta se ha compilado y su firma se ha verificado. Pendiente de validación en dispositivos físicos. El historial web y el de Android son independientes. Para trasladar las sesiones, exporta y restaura el JSON desde **Mis datos**.
 
 ## Novedades de StudyLab 2.0
 

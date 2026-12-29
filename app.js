@@ -3,6 +3,7 @@ const {day,shift,monday,net,stats,valid,clock}=SL
 const $=id=>document.getElementById(id)
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
+ moon:'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',sun:'M12 7a5 5 0 1 0 .1 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',
  pdf:'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6M9 16h6',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  clock:'M12 3a9 9 0 1 0 .1 0M12 7v5l4 2',
@@ -65,7 +66,7 @@ function sample(){
 }
 function toggleDemo(){demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
 function go(n){if(tab===5&&n!==5)stopVoice();tab=n;page=0;render();scrollTo(0,0)}
-const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf']]
+const navItems=[['Resumen','home'],['Estudiar','clock'],['Análisis','chart'],['Historial','history'],['Asignaturas','book'],['Apuntes','pdf'],['Progreso','bolt']]
 const sorted=()=>db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))
 const selectOptions=(v,all=false)=>(all?'<option value="">Todas las asignaturas</option>':'')+db.subjects.map(s=>`<option ${v===s?'selected':''}>${html(s)}</option>`).join('')
 const periods={week:'Esta semana',previous:'Semana pasada',seven:'Últimos 7 días',month:'Últimos 30 días',all:'Todo el historial'}
@@ -112,13 +113,11 @@ function sessions(list,short=false){
 }
 function home(){
  const start=demo?shift(day(),-6):monday(day()),list=sorted().filter(s=>s.date>=start),a=stats(list)
- const diff=db.goal-a.focus
- return `<section class="hero"><div class="eyebrow">${icon('calendar')}${dateLabel(day(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}</div>
- <h1>${demo?'Tus últimos 7 días':'Tu semana de estudio'}</h1>
- <p>${demo?'Explora el panel con datos de ejemplo.':!a.count?'Elige una asignatura y empieza a medir tu progreso.':diff>0?'Te quedan '+duration(diff)+' para alcanzar tu objetivo semanal.':'¡Objetivo semanal conseguido!'}</p>
- <div class="tools">${demo?btn('Salir del ejemplo','toggleDemo()','close','dark'):btn(timer?'Volver a la sesión':'Empezar sesión','go(1)','play','dark')+btn('Añadir sesión','entry()','plus')}</div></section>
- ${!demo?studyBanner():''}
+ const g=Growth.profile(db.sessions)
+ return `${dashboard(g)}
+ <div class="row stack"><h2>${demo?'Últimos siete días':'Esta semana'}</h2>${btn('Ver análisis','go(2)','chart','text')}</div>
  ${cards(a)}
+ ${demo?"":studyBanner()}
  <div class="pair">${graph(list,start)}${subjects(list)}</div>
  ${demo?'':`<section class="box stack"><div class="row"><h2>Objetivo semanal</h2>${btn('Cambiar','goal()','edit','text')}</div><div class="row"><span>${duration(a.focus)} de ${duration(db.goal)}</span><b>${pct(a.focus*100/db.goal)}</b></div>${progress(a.focus*100/db.goal)}</section>`}
  ${!list.length&&db.sessions.length===0?'<div class="box stack row"><p>¿Quieres ver cómo funciona el panel?</p>'+btn('Ver ejemplo','toggleDemo()','chart','text')+'</div>':sessions(sorted(),true)}`
@@ -155,12 +154,13 @@ function analytics(){
  <details><summary>Cómo se calculan los indicadores</summary><p>El tiempo efectivo descuenta pausas y distracciones. La concentración divide el tiempo efectivo entre el tiempo sin pausas. Los aciertos se calculan sobre todas las preguntas registradas, sin promediar porcentajes. Un guion indica que faltan datos. La dificultad de los ejercicios puede variar.</p></details></div>`
 }
 function render(){
+ updateThemeButton()
  const real=db
  if(demo)db=sample()
  $('nav').innerHTML=navItems.map(([n,k],i)=>btn(i===1&&timer?'En curso':n,'go('+i+')',k,tab===i?'selected':'')).join('')
  $('backup').innerHTML=icon('files')+' Mis datos'
  $('notice').innerHTML=storageIssue?'<div class="banner">Almacenamiento no disponible o datos incompatibles. No se guardarán cambios. Revisa los permisos del navegador.</div>':demo?'<div class="row banner">Ejemplo · Datos simulados'+btn('Volver a mis datos','toggleDemo()','','text')+'</div>':timer&&tab!==1?'<div class="row banner">Sesión abierta · '+html(timer.subject)+btn('Continuar','go(1)','','text')+'</div>':''
- $('app').innerHTML=[home,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook][tab]()
+ $('app').innerHTML=[home,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook,achievements][tab]()
  db=real
  tick()
 }
@@ -280,6 +280,7 @@ function tick(){
 }
 setInterval(tick,500)
 function download(name,body,type){
+ if(window.StudyAndroid){window.StudyAndroid.exportText(name,body);return}
  const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a')
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
@@ -291,7 +292,7 @@ function csv(){
  download('StudyLab-'+(demo?'ejemplo-':'')+day()+'.csv','\ufeff'+rows.map(row=>row.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8')
 }
 function files(){
- popup('Mis datos',`<p class="full">El historial se guarda en este navegador. Para cambiar de dispositivo o antes de borrar los datos del navegador, descarga una copia JSON. La sesión en curso queda fuera de la copia.</p>
+ popup('Mis datos',`<p class="full">El historial se guarda en este dispositivo. Para cambiar de dispositivo o antes de borrar los datos del navegador, descarga una copia JSON. La sesión en curso queda fuera de la copia.</p>
  ${btn('Descargar copia','backupJSON()','files','primary')}${btn('Restaurar copia',"$('importer').click()")}
  <input hidden type="file" id="importer" accept=".json" onchange="restore(this.files[0])">
  <p class="full muted">Para analizar sesiones en Excel o Python, abre Análisis, elige el periodo y exporta el CSV. Las duraciones se expresan en segundos.</p>
