@@ -115,7 +115,7 @@ function syncExamTime(next){
   quiz.since=null
  }else if(active&&quiz.since==null)quiz.since=Date.now()
 }
-window.addEventListener('visibilitychange',()=>syncExamTime(tab))
+window.addEventListener('visibilitychange',()=>{syncExamTime(tab);if(!document.hidden){trackPilot();tick()}})
 window.addEventListener('pagehide',()=>syncExamTime(-1))
 window.addEventListener('pageshow',()=>syncExamTime(tab))
 function beginExam(retry){

@@ -18,3 +18,40 @@ button.barcol{border:none;background:none;padding:0;gap:0;min-width:0}
 button.barcol:hover,button.barcol:focus-visible{background:var(--soft)}
 @media(max-width:800px){.hideout{grid-template-columns:1fr;gap:17px}.hideout .habitat{max-width:430px;margin:auto}.sectionTabs button{flex:1 0 auto;min-height:40px}.visitLua{gap:6px}}
 @media(prefers-reduced-motion:reduce){.tenant,.glow,.loot strong,.habitat *{animation:none!important}}
+.greet{text-align:center}.greet .owl{display:block;width:min(78%,265px);margin:0 auto 12px;animation:arrive .65s ease-out both}
+.greet button{margin:8px auto;width:100%;min-height:44px}.greet p,.policies p{margin:9px auto 18px;line-height:1.55}.greet .text{margin:0}
+@keyframes arrive{from{transform:translateY(12px) scale(.93);opacity:.2}to{transform:none;opacity:1}}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.menuLink{min-height:48px;overflow-wrap:anywhere}
+@media (max-width:380px){.menuLink{font-size:13px;padding:8px}.formgrid{gap:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){button{border:1px solid ButtonText}}
+.accountLink{display:block;text-decoration:none;background:#6248cf;color:white;text-align:center;padding:13px;border-radius:16px;margin:12px auto;font-weight:700}
+.sagas{background:var(--soft);border-radius:16px;padding:12px 15px;margin-top:12px}
+.sagas h3{margin:12px 0 6px;font-size:15px}.sagas button{font-size:14px;padding:7px;background:var(--surface);min-height:40px}
+.sagas summary{cursor:pointer;font-weight:700}.catalogue .filters{flex-wrap:wrap}
+.accountShortcut{font-size:14px;min-height:44px;padding:7px 10px;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:24px}
+.accountShortcut span{display:inline}
+@media(max-width:850px){.accountShortcut span{display:none}.accountShortcut{font-size:19px;width:42px;padding:0;justify-content:center}.actions{gap:1px!important}}
+@media(max-width:355px){header .bar .brand{font-size:17px}header .brand svg{width:26px}#theme,#backup,.accountShortcut{min-width:36px;width:36px;padding:5px}}
+.accountShortcut[hidden]{display:none}
+
+.passport{max-width:680px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.passport .box,.passport h2,.passport h1{margin:0}
+.passport .identity{background:linear-gradient(140deg,var(--surface),var(--soft))}
+.idname,.companion{display:flex;align-items:center;gap:12px}
+.idname{min-width:0;flex:1}
+.idname>span{font-size:28px;background:var(--surface);padding:7px;border-radius:16px}
+.idname h2{overflow-wrap:anywhere}
+.companion{margin-top:16px;justify-content:center}
+.companion .owl{width:48%;max-width:244px;min-width:0;height:auto;margin:0}
+.companion>div{flex:1}
+.companion button,.passport .tools{margin-top:12px}
+.passport small{display:block;color:var(--muted)}
+.profileStats,.showcase{margin:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:center}
+.profileStats>div{background:var(--soft);border-radius:14px;padding:13px 2px}
+.profileStats b{font-size:17px}
+.profileStats small,.showcase small{font-size:12px;overflow-wrap:anywhere}
+.showcase svg{max-width:100%}
+@media(max-width:410px){.passport .box{padding:14px}.passport h2{font-size:17px}.passport button{font-size:14px;padding-inline:10px}.profileStats{grid-template-columns:1fr 1fr}.idname{gap:6px}}
+@media(max-width:410px){header .brand img{width:28px;height:28px}}

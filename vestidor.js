@@ -21,6 +21,12 @@ function paintStyle({hat,neck,eyes}){
  if(hat){
   const c=hat.color
   h={
+   corsair:'<path d="M118 47Q121 7 159 6H200Q235 8 242 47Z"/><path d="M117 34Q184 24 243 34V51H117Z" fill="#ca344f"/><path d="M75 53Q103 33 181 43T285 53Q272 69 181 57T75 53Z"/><path d="M139 22l7-7m11 5l7-7m11 5l7-7" stroke="#ad712b"/><circle cx="221" cy="36" r="8" fill="#ffdd79"/>',
+   ninja:'<path d="M118 37L43 14L91 45L53 72L117 55Z"/><path d="M103 35Q180 17 257 35V61Q180 46 103 61Z"/><rect x="147" y="28" width="65" height="25" rx="8" fill="#b9d1db"/><path d="M165 42l18-8-4 9 15-3" fill="none"/>',
+   viking:'<path d="M122 37Q87 47 83 9Q69 54 116 57M238 37Q273 47 277 9Q291 54 244 57" fill="#ffe5aa"/><path d="M108 54Q116 7 180 5Q244 7 252 54Z"/><path d="M180 9V53M109 51H251" stroke="#fcdc89" stroke-width="9"/>',
+   chef:'<path d="M129 55L123 39Q79 7 150 13Q181-10 210 13Q278 7 237 39L231 55Z"/><path d="M129 43H231M160 39V24M199 39V24" stroke="#ac9bcf"/>',
+   dj:'<path d="M102 91C79-19 281-19 258 91" stroke="#362953" stroke-width="12" fill="none"/><rect x="84" y="62" width="29" height="54" rx="12"/><rect x="247" y="62" width="29" height="54" rx="12"/>',
+   witch:'<path d="M119 47L156 7L220 6L193 20L237 47Z"/><ellipse cx="180" cy="49" rx="97" ry="12"/><path d="M171 14Q146 42 195 36Q171 34 171 14" fill="#ffd46a" stroke="none"/>',
    flower:'<g transform="translate(121 56)">'+[0,60,120,180,240,300].map(a=>`<ellipse cy="-12" rx="8" ry="12" transform="rotate(${a})"/>`).join('')+'<circle r="9" fill="#ffc143"/></g>',
    beret:'<path d="M117 53Q105 25 167 18T232 44L216 55Q162 39 117 53"/><path d="M166 18l3-10"/>',
    crown:'<path d="M137 47L130 12l28 15 21-24 21 24 28-15-6 35Z"/>',
@@ -48,6 +54,7 @@ function paintStyle({hat,neck,eyes}){
  return h+n+e
 }
 function paintFriend(pal){
+ if(sagaFriend(pal))return sagaFriend(pal)
  if(!pal)return ''
  const art={
  bee:'<ellipse cx="-8" cy="-19" rx="11" ry="14" fill="white"/><ellipse cx="10" cy="-20" rx="10" ry="14" fill="white"/><ellipse rx="25" ry="19"/><path d="M-11-16v32m-6-28v24"/>',
@@ -102,10 +109,13 @@ function shop(g){
  ${owl(g.level,model)}
  <div class="try"><div class="flex"><small>${active?'En uso':it?'Vista previa':'Tu conjunto'}</small><b>${it?.name||'Elige un artículo'}</b></div>
  ${it?`<button class="primary" onclick="outfitAction()" ${locked||(!mine(it)&&funds.balance<it.cost)?'disabled':''}>${title}</button>`:''}</div>
+ ${it?.cost&&!mine(it)?progress(100*funds.balance/it.cost,1):''}
  <details><summary>Movimientos de monedas</summary><p>Ganadas en misiones · ${g.coins}<br>Gastadas · ${funds.spent}<br>Saldo · ${funds.balance}</p>${funds.gap?'<small>Faltan '+funds.gap+' monedas para cubrir compras tras editar el historial.</small>':''}
  ${wardrobe.owned.map(id=>'<small>'+Lua.item(id).name+' · −'+Lua.item(id).cost+'</small>').join('')}<small>Solo se ganan estudiando. No tienen valor monetario.</small></details>
  </aside>
- <section class="box catalogue"><div class="row"><h2>Catálogo</h2><label class="tools"><input type="checkbox" ${onlyMine?'checked':''} onchange="onlyMine=this.checked;preview='';render()"> Solo míos</label></div>
+ <section class="box catalogue"><div class="row"><h2>Catálogo · ${wardrobe.owned.length}/${Lua.items.filter(x=>x.cost).length}</h2><label class="tools"><input type="checkbox" ${onlyMine?'checked':''} onchange="onlyMine=this.checked;preview='';render()"> Solo míos</label></div>
+ <details class="sagas"><summary>Colecciones de aventura</summary>
+ ${[['Alta mar','corsair','trident','reef'],['Reinos de hielo','north','drake','katana'],['Entre galaxias','saber','bot','indigo'],['Bosque mágico','ranger','wand','sprout']].map(([name,...ids])=>'<h3>'+name+' · '+ids.filter(id=>mine(Lua.item(id))).length+'/3</h3><div class="tools">'+ids.map(id=>btn((mine(Lua.item(id))?'✓ ':'')+Lua.item(id).name,"inspect('"+id+"')")).join('')+'</div>').join('')}</details>
  <div class="filters">${Object.entries(Lua.slots).map(([id,title])=>btn(title,`category='${id}';preview='';render()`,'',category===id?'selected':'')).join('')}</div>
  <div class="rack">${list.map(item=>`<button class="goods ${item.id===it?.id?'choiceOn':''}" aria-pressed="${item.id===it?.id}" onclick="preview='${item.id}';render()">
  ${owl(g.level,{...outfit,[category]:item})}<b>${item.name}</b>${equipped?.id===item.id?'<small>✓ En uso</small>':mine(item)?'<small>En tu armario</small>':item.level?'<small>Nivel '+item.level+'</small>':coin(item.cost)}</button>`).join('')}</div>

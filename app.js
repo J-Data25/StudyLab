@@ -35,8 +35,8 @@ function duration(n){
 }
 const dateLabel=(d,opts={day:'numeric',month:'short'})=>new Date(d+'T12:00:00').toLocaleDateString('es-ES',opts)
 const progress=(p,i=0)=>`<div class="track" style="${color(i)}"><i style="width:${Math.max(0,Math.min(p,100))}%"></i></div>`
-const KEY='studylab.v1',TKEY=KEY+'.timer'
-const initial=()=>({version:1,subjects:['SQL','Python','Business Intelligence','Inglés'],goal:36000,sessions:[]})
+const KEY=baseKey,TKEY=KEY+'.timer'
+const initial=()=>({version:1,subjects:['Asignatura'],goal:36000,sessions:[]})
 let db=initial(),timer=null,storageIssue=false,raw=null
 try{
   raw=localStorage.getItem(KEY)
@@ -47,6 +47,7 @@ if(!storageIssue){
  try{
   timer=JSON.parse(localStorage.getItem(TKEY))
   if(timer!==null){
+   if(raw===null&&typeof timer?.subject==='string'&&timer.subject.trim()&&timer.subject.length<=40)db.subjects=[timer.subject]
    if(!timer||typeof timer.id!=='string'||!/^[a-z0-9-]{1,60}$/i.test(timer.id)||
     !db.subjects.includes(timer.subject)||typeof timer.topic!=='string'||!timer.topic.trim()||timer.topic.length>100||
     typeof timer.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(timer.date)||shift(timer.date,0)!==timer.date||
@@ -74,19 +75,21 @@ function save(next,recover=false){
     const value=JSON.stringify(next)
     if(recover&&storageIssue&&raw!==null)localStorage.setItem(KEY+'.recovery.'+Date.now(),raw)
     localStorage.setItem(KEY,value)
+    if(!storageIssue)snapshotBefore(raw)
     if(recover)storageIssue=false
-    raw=value;db=next;return true
+    raw=value;db=next;queueCloud();return true
   }catch{return warn('No se pudo guardar. Comprueba el espacio disponible.')}
 }
 function sample(){
   let d=initial()
+  d.subjects=['Matemáticas','Historia','Biología','Lengua']
   for(let i=0;i<35;i++)for(let j=0;j<(i%4===2?1:2);j++){
     const a=(i+j)%4
-    d.sessions.push({id:'demo'+i+'-'+j,subject:d.subjects[a],topic:['Uniones y filtros','Limpieza con pandas','Modelo en estrella','Comprensión oral'][a],
+    d.sessions.push({id:'demo'+i+'-'+j,subject:d.subjects[a],topic:['Fracciones','Edad Media','La célula','Literatura'][a],
       date:shift(day(),-i),total:(45+((i*17+j*29)%50))*60,pause:300,lost:60*(1+i%9),interruptions:i%3+1,questions:10,right:6+(i+j)%5,note:''})
   }
-  d.plans=[{subject:'SQL',topic:'Uniones y filtros',start:shift(day(),-2),end:shift(day(),3),minutes:200},{subject:'Python',topic:'Limpieza con pandas',start:day(),end:shift(day(),6),minutes:300}]
-  d.deck=[{front:'¿Qué filas conserva un LEFT JOIN?',back:'Todas las de la tabla izquierda, aunque no haya coincidencia en la derecha.',source:'SQL',due:day(),step:0}]
+  d.plans=[{subject:d.subjects[0],topic:'Fracciones',start:shift(day(),-2),end:shift(day(),3),minutes:200},{subject:d.subjects[1],topic:'Edad Media',start:day(),end:shift(day(),6),minutes:300}]
+  d.deck=[{front:'¿Qué representa el denominador?',back:'El número de partes iguales de la unidad.',source:'Matemáticas',due:day(),step:0}]
   return d
 }
 function toggleDemo(){demoRoom={};selectedDay="";tryOn={};preview='';onlyMine=false;demo=!demo;subject='';page=0;range=demo?'seven':'week';go(0)}
@@ -180,15 +183,16 @@ function render(){
  if(tab!==1||!timer)quiet=false
  document.body.classList.toggle('quiet',quiet)
  updateThemeButton()
+ $('profileBtn').hidden=demo;$('profileBtn').innerHTML=avatarOf(db)+" <span>"+"Mi perfil"+"</span>"
  const real=db
  if(demo)db={...sample(),closet:tryOn,room:demoRoom}
  document.body.classList.toggle('landing',tab===0)
  $('nav').innerHTML=navigation()
  $('backup').innerHTML=icon('files')
  $('notice').innerHTML=storageIssue?'<div class="banner">Almacenamiento no disponible o datos incompatibles. No se guardarán cambios. Revisa los permisos del navegador.</div>':demo?'<div class="row banner">Ejemplo · Datos simulados'+btn('Volver a mis datos','toggleDemo()','','text')+'</div>':timer&&tab!==1&&tab!==0?'<div class="row banner">Sesión abierta · '+html(timer.subject)+btn('Continuar','go(1)','','text')+'</div>':''
- $('app').innerHTML=[simpleHome,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook,achievements,planView,home][tab]()
+ $('app').innerHTML=[simpleHome,study,analytics,()=>'<div class="row"><h1>Historial</h1>'+(demo?'':btn('Añadir sesión','entry()','plus','primary'))+'</div>'+filters()+sessions(subset()),()=>'<div class="row"><h1>Asignaturas</h1>'+(demo?'':btn('Nueva','editSubject()','plus','primary'))+'</div><div class="stack">'+subjects(sorted(),true)+'</div>',notebook,achievements,planView,home,playerProfile][tab]()
  db=real
- tick()
+ trackPilot();tick()
 }
 function popup(title,body,action,label='Guardar'){
  modal.innerHTML=`<div class="row"><h2>${title}</h2>${btn('Cerrar','modal.close()','close','text')}</div><form id="form"><div class="formgrid">${body}</div><p class="error" id="err" role="alert"></p>${action?'<button class="primary stack" style="width:100%">'+label+'</button>':''}</form>`
@@ -198,8 +202,9 @@ function popup(title,body,action,label='Guardar'){
 const field=(label,key,value,attrs='',full='')=>`<label class="${full}">${label}<input name="${key}" value="${html(value)}" ${attrs}></label>`
 const num=(label,key,value,max=99999)=>field(label,key,value,'type="number" min="0" max="'+max+'" required')
 const pick=s=>`<label>Asignatura<select name="subject">${selectOptions(s)}</select></label>`
-const topicInput=t=>field('Tema','topic',t,'maxlength="100" placeholder="Ej. Consultas JOIN" required','full')
+const topicInput=t=>field('Tema','topic',t,'maxlength="100" placeholder="Nombre del tema" required','full')
 function editSubject(i){
+ if(i==null&&replaceableSubject())i=0
  const old=db.subjects[i]
  popup(old?'Editar asignatura':'Nueva asignatura',field('Nombre','name',old,'maxlength="40" required','full')+(old?btn('Eliminar','removeSubject('+i+')','','text danger'):''),
  f=>{
@@ -312,7 +317,7 @@ function tick(){
  $('dial').style.setProperty('--progress',goal?Math.min(100,n*100/goal)+'%':'100%')
  $('breaks').textContent='Total '+exactTime(t.total)+' · Pausas '+exactTime(t.pause)+' · Distracciones '+timer.interruptions+' ('+exactTime(t.lost)+')'
 }
-setInterval(tick,500)
+setInterval(()=>{if(timer&&tab===1&&!document.hidden)tick()},1000)
 function download(name,body,type){
  if(window.StudyAndroid){window.StudyAndroid.exportText(name,body);return}
  const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a')
@@ -329,7 +334,8 @@ function files(){
  if(demo)return popup('Mis datos','<p class="full">Estás viendo datos de ejemplo. Sal para gestionar tus copias.</p>'+btn('Salir del ejemplo','modal.close();toggleDemo()'))
  popup('Mis datos',`<p class="full">El historial, las metas y las tarjetas con fragmentos de apuntes se guardan en este dispositivo. Para cambiar de dispositivo o antes de borrar los datos del navegador, descarga una copia JSON. La sesión en curso queda fuera de la copia.</p>
  ${btn('Descargar copia','backupJSON()','files','primary')}${btn('Restaurar copia',"$('importer').click()")}
- <input hidden type="file" id="importer" accept=".json" onchange="restore(this.files[0])">
+ ${btn('Copias automáticas','backups()','history')}${btn('Privacidad y uso','privacy()','book')}
+ <input hidden type="file" id="importer"  accept=".json" onchange="restore(this.files[0])">
  <p class="full muted">Para analizar sesiones en Excel o Python, abre Análisis, elige el periodo y exporta el CSV. Las duraciones se expresan en segundos.</p>
  ${btn(demo?'Salir del ejemplo':'Ver ejemplo','modal.close();toggleDemo()','chart','text')}`)
 }
@@ -354,5 +360,7 @@ async function restore(file){
 window.addEventListener('storage',e=>{if([KEY,TKEY,null].includes(e.key))toast('Hay cambios en otra pestaña. Recarga antes de continuar.')})
 render()
 
+if(accountId)launchAccount()
+else if(raw===null&&!storageIssue&&!timer&&!timerWarning)profileWelcome()
 if(timerWarning)toast('No se pudo reanudar el reloj. El historial sigue guardado.')
 setInterval(checkStudyTime,30000)

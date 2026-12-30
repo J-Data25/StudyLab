@@ -22,6 +22,8 @@ const Growth=(()=>{
   let bonus=0,last='',best=0,run=0
   for(const k of [...days.keys()].sort()){
    const d=days.get(k)
+   if(d.seconds>=3600)coins+=10
+   if(d.seconds>=5400)coins+=10
    if(d.seconds>=1500){bonus+=15;coins+=10}
    if(d.questions>=5){bonus+=10;coins+=5}
    if(d.seconds>=300){
@@ -43,7 +45,9 @@ const Growth=(()=>{
    ['Bloque de concentración',Math.floor(d.seconds/60),25,'min',15,'clock',10],
    ['Practica con 5 preguntas',d.questions,5,'preguntas',10,'check',5],
    ['Estudia 3 días distintos',week.days,3,'días',40,'calendar',25],
-   ['Suma 2 horas de estudio',Math.floor(week.minutes),120,'min',30,'target',20]
+   ['Suma 2 horas de estudio',Math.floor(week.minutes),120,'min',30,'target',20],
+   ['Primera hora del día',Math.floor(d.seconds/60),60,'min',0,'clock',10],
+   ['Hora y media con pausas',Math.floor(d.seconds/60),90,'min',0,'clock',10]
   ]
   const medals=[
    ['Primer paso','Guarda tu primera sesión',days.size,1,'play'],
@@ -75,6 +79,7 @@ function owl(level,look=Lua.outfit(db,level)){
  <rect x="45" y="167" width="88" height="20" rx="4" fill="#ffc352"/><path d="M61 176h44M69 168v17" fill="none"/>
  <path d="M279 180q-18-29 5-59 16 28-5 59M284 182q7-43 38-41-5 28-38 41M280 181q-40-8-35-32 19 1 35 32" fill="#56bda2"/>
  <path d="M257 176h55l-8 35h-39Z" fill="#f99787"/><rect x="254" y="171" width="61" height="10" rx="4" fill="#ffb49a"/>
+ ${cape7(look.cape)}
  <path d="M108 110Q90 62 111 27L146 48Q182 36 215 48L249 27Q267 63 250 104Q273 162 226 195H134Q91 168 108 110Z" fill="${look.coat?.color||(stage>=2?'#5855bd':'#8270ea')}"/>
  <ellipse cx="179" cy="153" rx="53" ry="46" fill="#e1dcff" stroke="none"/>
  <path d="M180 75C144 31 92 78 121 119Q141 143 180 130Q223 143 241 115C265 72 209 38 180 75" stroke="none" fill="#fffaf0"/>
@@ -85,6 +90,7 @@ function owl(level,look=Lua.outfit(db,level)){
  <path d="M180 173Q139 152 81 149L101 203Q144 204 180 217Q213 204 258 203L278 149Q220 152 180 173Z" fill="#0c907f"/>
  <path d="M180 168Q144 144 92 142L106 195Q150 198 180 210Q213 197 252 195L267 142Q214 144 180 168Z" fill="#fffbed"/>
  <path d="M180 168v42M117 161l42 11M121 174l39 10M200 172l42-11M200 184l38-10" stroke="#c6b6e4"/>
+ ${relic7(look.relic)}
  <path d="M104 130q-29 12-16 46 8 15 27-9 13-14-11-37M254 130q30 12 17 46-8 15-27-9-13-14 10-37" fill="${look.coat?.color||'#9887fa'}"/>
  ${paintFriend(look.pal)}
  <path d="M215 179l8 40 6-7 9 3-10-39" fill="#ff846e"/>
@@ -98,9 +104,9 @@ function dashboard(g){
  ${btn(coin(Lua.wallet(db,g).balance)+' Tienda','openLua(1)','','primary')}</div>`
 }
 function missionList(g,weekly=false){
- return g.missions.slice(weekly?2:0,weekly?4:2).map(([name,value,max,unit,xp,k,cash],i)=>{
+ return g.missions.filter((_,k)=>weekly?(k===2||k===3):(k!==2&&k!==3)).map(([name,value,max,unit,xp,k,cash],i)=>{
   const done=value>=max
-  return `<div class="line"><div class="row">${mark(done?'check':k,done?1:i+2)}<div class="flex"><b>${name}</b><small>${Math.min(value,max)} / ${max} ${unit}</small></div><span class="pill ${done?'won':''}">${done?'✓ ':''}+${xp} XP ${coin(cash)}</span></div>${progress(value/max*100,done?1:0)}</div>`
+  return `<div class="line"><div class="row">${mark(done?'check':k,done?1:(i+2)%6)}<div class="flex"><b>${name}</b><small>${Math.min(value,max)} / ${max} ${unit}</small></div><span class="pill ${done?'won':''}">${done?'✓ ':''}${xp?"+"+xp+" XP ":""}${coin(cash)}</span></div>${progress(value/max*100,done?1:0)}</div>`
  }).join('')
 }
 function activity(g){
@@ -145,6 +151,7 @@ function themeChange(){
 }
 function updateThemeButton(){
  const night=document.documentElement.classList.contains('night')
+ if(window.StudyAndroid?.theme)window.StudyAndroid.theme(night)
  $('theme').setAttribute('aria-label',night?'Modo claro':'Modo oscuro')
  $('theme').title=$('theme').getAttribute('aria-label')
  $('theme').innerHTML=icon(night?'sun':'moon')
